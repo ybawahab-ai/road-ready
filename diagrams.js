@@ -234,5 +234,5 @@ const DG = (() => {
     ${tw(110, 62, "YOU", 12)}${tw(110, 78, "permit", 9.5)}${tw(230, 62, "SUPERVISOR", 10)}${tw(230, 78, "licensed, 18+", 9.5)}
     ${t(170, 145, "Front seats only. Everyone belted. No phone use at all.", 10.5, 'font-weight="700"')}`);
 
-  return { get: k => D[k] ? `<div class="diagram">${D[k]()}</div>` : "" };
+  return { get: k => D[k] ? `<div class="diagram">${D[k]()}</div>` : "", H:{svg, car, cross, arrow, t, tw, num, defs, C:{ROAD, LINE, YEL, ME, OTHER, GOOD, BAD, GRASS}} };
 })();

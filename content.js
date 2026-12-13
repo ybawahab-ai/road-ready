@@ -535,15 +535,15 @@ const STAGES = [
   {title:"Parking lot basics", sub:"Control the car where nothing can go wrong", steps:[
     {t:"read", l:"control"}, {t:"drive", i:0}, {t:"drive", i:1}, {t:"drive", i:2}, {t:"quiz", l:"control"}, {t:"skills", s:[0,1,2,3]}]},
   {title:"Quiet streets", sub:"Stops, turns, right of way", steps:[
-    {t:"read", l:"turns"}, {t:"drive", i:3}, {t:"drive", i:4}, {t:"quiz", l:"turns"}, {t:"skills", s:[4,5,6,7,8]}]},
+    {t:"read", l:"turns"}, {t:"watch", m:"left"}, {t:"drive", i:3}, {t:"drive", i:4}, {t:"quiz", l:"turns"}, {t:"scen"}, {t:"skills", s:[4,5,6,7,8]}]},
   {title:"Town traffic", sub:"Speed, space, lights, lane changes", steps:[
-    {t:"read", l:"space"}, {t:"drive", i:5}, {t:"drive", i:6}, {t:"read", l:"lanes"}, {t:"drive", i:7}, {t:"quiz", l:"space"}, {t:"quiz", l:"lanes"}, {t:"skills", s:[10,11,12,13]}]},
+    {t:"read", l:"space"}, {t:"drive", i:5}, {t:"drive", i:6}, {t:"read", l:"lanes"}, {t:"watch", m:"lane"}, {t:"drive", i:7}, {t:"quiz", l:"space"}, {t:"quiz", l:"lanes"}, {t:"skills", s:[10,11,12,13]}]},
   {title:"Roundabouts and downtown", sub:"Rochester's roundabouts, one-way streets, people", steps:[
-    {t:"read", l:"round"}, {t:"drive", i:8}, {t:"read", l:"share"}, {t:"drive", i:11}, {t:"quiz", l:"round"}, {t:"quiz", l:"share"}, {t:"skills", s:[9,18,19]}]},
+    {t:"read", l:"round"}, {t:"watch", m:"round"}, {t:"drive", i:8}, {t:"read", l:"share"}, {t:"drive", i:11}, {t:"quiz", l:"round"}, {t:"quiz", l:"share"}, {t:"skills", s:[9,18,19]}]},
   {title:"Parking skills", sub:"Parallel, hill, angle, three-point turn", steps:[
-    {t:"read", l:"parking"}, {t:"drive", i:9}, {t:"drive", i:10}, {t:"quiz", l:"parking"}, {t:"skills", s:[15,16,17]}]},
+    {t:"read", l:"parking"}, {t:"watch", m:"pp"}, {t:"drive", i:9}, {t:"watch", m:"3pt"}, {t:"drive", i:10}, {t:"quiz", l:"parking"}, {t:"skills", s:[15,16,17]}]},
   {title:"Highway, night and winter", sub:"Faster roads and Minnesota conditions", steps:[
     {t:"drive", i:12}, {t:"read", l:"winter"}, {t:"drive", i:13}, {t:"drive", i:14}, {t:"read", l:"emerg"}, {t:"quiz", l:"winter"}, {t:"quiz", l:"emerg"}, {t:"skills", s:[14,20,21]}]},
   {title:"Test ready", sub:"Mock tests, then book and pass", steps:[
-    {t:"read", l:"testday"}, {t:"signs"}, {t:"vcheck"}, {t:"drive", i:15}, {t:"mock"}, {t:"skills", s:"all"}, {t:"task", k:"book", text:"Book your road test at drive.mn.gov"}]}
+    {t:"read", l:"testday"}, {t:"signs"}, {t:"hazard"}, {t:"vcheck"}, {t:"drive", i:15}, {t:"mock"}, {t:"skills", s:"all"}, {t:"task", k:"book", text:"Book your road test at drive.mn.gov"}]}
 ];

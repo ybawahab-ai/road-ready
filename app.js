@@ -16,9 +16,9 @@ const toInput = t => { if (!t) return ""; const d = new Date(t); return `${d.get
 
 /* ---------- state ---------- */
 function blank(){ return { v:1, created:Date.now(), permitDate:0, age:"19", goalH:50, goalNight:15, testDate:0,
-  plan:{}, lessons:{}, q:{}, sg:{}, drives:[], timer:null, skills:{}, mocks:[], bring:{}, vcheck:{}, quizDays:{}, lq:{}, tasks:{} }; }
+  plan:{}, lessons:{}, q:{}, sg:{}, drives:[], timer:null, skills:{}, mocks:[], bring:{}, vcheck:{}, quizDays:{}, lq:{}, tasks:{}, scen:{}, haz:{}, watched:{} }; }
 function normalize(s){ const b = blank(); s = Object.assign(b, s || {});
-  for (const k of ["plan","lessons","q","sg","skills","bring","vcheck","quizDays","lq","tasks"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
+  for (const k of ["plan","lessons","q","sg","skills","bring","vcheck","quizDays","lq","tasks","scen","haz","watched"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
   for (const k of ["drives","mocks"]) if (!Array.isArray(s[k])) s[k] = [];
   return s; }
 let S;
@@ -60,7 +60,8 @@ function nextPlan(){ const i = PLAN.findIndex((_, i) => !S.plan[i]); return i; }
 function lessonById(id){ return LESSONS.find(l => l.id === id); }
 function lessonProgress(l){ const st = S.lessons[l.id] || {}; const d = (st.drill || []).filter(Boolean).length; return {read:!!st.read, drill:d, of:l.drill.length}; }
 function lastMocks(n){ return S.mocks.slice(-n); }
-function readiness(){
+function readiness(){ return {score: model().score}; }
+function readinessOld(){
   const t = totals();
   const hours = Math.min(1, t.min / 60 / S.goalH);
   const skills = skillScore();
@@ -76,7 +77,7 @@ function dueQuestions(){ const now = Date.now(); const due = [], fresh = [];
 
 
 /* ---------- the path ---------- */
-const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝"};
+const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝", watch:"▶", scen:"🧭", hazard:"⚠️"};
 function stepDone(st){
   switch (st.t){
     case "read": return !!(S.lessons[st.l] && S.lessons[st.l].read);
@@ -84,6 +85,9 @@ function stepDone(st){
     case "quiz": return (S.lq[st.l] || 0) >= 80;
     case "signs": return (S.lq.signs || 0) >= 80;
     case "task": return !!S.tasks[st.k];
+    case "watch": return !!S.watched[st.m];
+    case "scen": return (S.scen.best || 0) >= 80;
+    case "hazard": { const z = hazardAvg(); return z.n >= 6 && z.avg >= 3; }
     case "vcheck": return MOCK_START.every((_, i) => S.vcheck[i]);
     case "mock": { const m = lastMocks(2); return m.length === 2 && m.every(x => x.pass); }
     case "skills": { const ids = st.s === "all" ? SKILLS.map((_, i) => i) : st.s; return ids.every(i => (S.skills[i] || 0) >= 2); }
@@ -96,6 +100,9 @@ function stepLabel(st){
     case "quiz": { const l = lessonById(st.l); const sc = S.lq[st.l]; return ["Quiz: " + l.title, "Score 80% or more" + (sc != null ? " · best " + sc + "%" : "")]; }
     case "signs": return ["Road sign quiz", "Score 80% or more" + (S.lq.signs != null ? " · best " + S.lq.signs + "%" : "")];
     case "task": return [st.text, "Tick it when done"];
+    case "watch": { const mv = SC.MANEUVERS.find(x => x.id === st.m); return ["Watch: " + mv.title, "Animated walkthrough · about " + Math.round(mv.dur / 5) * 5 + " sec"]; }
+    case "scen": return ["What would you do? scenarios", "Score 80% or more" + (S.scen.best != null ? " · best " + S.scen.best + "%" : "")];
+    case "hazard": { const z = hazardAvg(); return ["Hazard perception clips", "6+ clips, average 3/5 or better" + (z.n ? ` · now ${z.avg.toFixed(1)} on ${z.n}` : "")]; }
     case "vcheck": return ["Show the examiner the car controls", "Lights, wipers, defroster and more, in your test car"];
     case "mock": return ["Pass 2 mock tests in a row", "Supervisor scores you in the Test tab"];
     case "skills": { const ids = st.s === "all" ? SKILLS.map((_, i) => i) : st.s; const ok = ids.filter(i => (S.skills[i] || 0) >= 2).length;
@@ -111,6 +118,9 @@ function doStep(st){
     case "quiz": startQuiz("lesson", st.l); break;
     case "signs": startQuiz("signs"); break;
     case "task": S.tasks[st.k] = !S.tasks[st.k]; save(); render(); break;
+    case "watch": openV("maneuver", st.m); break;
+    case "scen": startScen(); break;
+    case "hazard": openV("hazards"); break;
     case "vcheck": case "mock": go("test"); break;
     case "skills": openV("skills", st.s === "all" ? null : st.s.join(",")); break;
   }
@@ -186,10 +196,96 @@ function render(){
   else if (v === "logedit") h = vLogEdit(R.arg);
   else if (v === "allplan") h = vAllPlan();
   else if (v === "library") h = vLibrary();
+  else if (v === "ready") h = vReady();
+  else if (v === "maneuver") h = vManeuver(R.arg);
+  else if (v === "hazards") h = vHazards();
+  else if (v === "hazard") h = vHazard(R.arg);
+  else if (v === "scen") h = vScen();
   else h = ({path:vPath, practice:vPractice, log:vDrive, test:vTest})[R.tab]();
+  if (ANIM){ ANIM.stop(); ANIM = null; }
   m.innerHTML = h;
+  if (POST){ const f = POST; POST = null; f(); }
   if (S.timer) tick();
 }
+
+let ANIM = null, POST = null;
+
+/* ---------- maneuver walkthroughs ---------- */
+function vManeuver(id){
+  const mv = SC.MANEUVERS.find(x => x.id === id);
+  POST = () => { let speed = 1; const cap = $("#cap"), prog = $("#aprog i"), btn = $("#aplay");
+    ANIM = SC.mount($("#stage"), mv, {
+      onTime: tm => { let c = mv.caps[0][1], k = 0; mv.caps.forEach((x, i) => { if (tm >= x[0]){ c = x[1]; k = i; } });
+        if (cap.dataset.k !== String(k)){ cap.dataset.k = k; cap.innerHTML = `<span class="stepn">${k + 1}/${mv.caps.length}</span> ${esc(c)}`; }
+        prog.style.width = (tm / mv.dur * 100) + "%"; },
+      onEnd: () => { btn.textContent = "↺ Replay"; if (!S.watched[id]){ S.watched[id] = Date.now(); save(); } } });
+    btn.onclick = () => { if (ANIM.playing){ ANIM.pause(); btn.textContent = "▶ Play"; } else { ANIM.play(); btn.textContent = "❚❚ Pause"; } };
+    $("#aslow").onclick = e => { speed = speed === 1 ? .5 : 1; ANIM.setSpeed(speed); e.target.textContent = speed === 1 ? "0.5×" : "1×"; };
+    $("#aback").onclick = () => { const k = Math.max(0, (+cap.dataset.k || 0) - (ANIM.time - mv.caps[+cap.dataset.k || 0][0] < .6 ? 1 : 0)); ANIM.seek(mv.caps[k][0]); };
+    $("#anext").onclick = () => { const k = Math.min(mv.caps.length - 1, (+cap.dataset.k || 0) + 1); ANIM.seek(mv.caps[k][0]); };
+    $("#aprog").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); ANIM.seek((e.clientX - r.left) / r.width * mv.dur); };
+    setTimeout(() => { if (ANIM){ ANIM.play(); btn.textContent = "❚❚ Pause"; } }, 400); };
+  return `<button class="back" data-a="back">‹ Back</button><div class="card"><div class="mute small">Watch it · ${S.watched[id] ? "watched ✓" : "animated walkthrough"}</div><h2>${esc(mv.title)}</h2>
+    <div id="stage"></div><div class="aprog" id="aprog"><i></i></div><div class="cap" id="cap"></div>
+    <div class="row actl"><button class="btn ghost sm" id="aback">‹ Step</button><button class="btn grow" id="aplay">▶ Play</button><button class="btn ghost sm" id="anext">Step ›</button><button class="btn ghost sm" id="aslow">0.5×</button></div></div>
+    <button class="btn alt full" data-a="lesson" data-id="${mv.lesson}">Read the lesson</button>`;
+}
+
+/* ---------- hazard perception ---------- */
+function hzScore(clip, taps){ if (taps.length > 6) return 0; const [a, b] = clip.win; const hit = taps.find(x => x >= a && x <= b); if (hit == null) return 0;
+  return Math.max(1, 5 - Math.floor((hit - a) / ((b - a) / 5))); }
+function vHazards(){
+  const hz = hazardAvg();
+  let h = `<button class="back" data-a="back">‹ Back</button><div class="card"><h2>Hazard perception</h2><p class="small" style="margin-top:0">Each clip shows a drive from above. Tap <b>Hazard!</b> as soon as you see something that could make you slow down or stop: the earlier, the more points (5 to 1). Tapping wildly scores 0.</p>
+    <div class="stats"><div class="stat"><b>${hz.n}/${SC.HAZARDS.length}</b><span>clips done</span></div><div class="stat"><b>${hz.n ? hz.avg.toFixed(1) : "–"}</b><span>avg of 5</span></div><div class="stat"><b>${SC.HAZARDS.filter(x => (S.haz[x.id] || 0) >= 4).length}</b><span>scored 4+</span></div></div></div><div class="list">`;
+  SC.HAZARDS.forEach((c, i) => { const b = S.haz[c.id]; h += `<button class="item" data-a="hazard" data-id="${c.id}"><span class="num ${b >= 3 ? "done" : ""}">${b != null ? b : i + 1}</span><span class="grow"><div class="t">Clip ${i + 1}${b != null ? ": " + esc(c.title) : ""}</div><div class="s">${b != null ? "Best " + b + "/5" : "Not tried. The title shows after you try it."}</div></span><span class="chev">›</span></button>`; });
+  return h + `</div>`;
+}
+function vHazard(id){
+  const clip = SC.HAZARDS.find(x => x.id === id); const taps = [];
+  POST = () => {
+    const go = $("#hzgo"), tap = $("#hztap"), out = $("#hzout"), stage = $("#stage");
+    ANIM = SC.mount(stage, clip, { onEnd: () => {
+      tap.disabled = true; tap.style.display = "none"; const sc = hzScore(clip, taps);
+      if (S.haz[id] == null || sc > S.haz[id]) S.haz[id] = sc; save();
+      const pct = x => (x / clip.dur * 100).toFixed(1) + "%";
+      out.innerHTML = `<div class="hzres"><div class="big" style="color:${sc >= 3 ? "var(--good)" : sc ? "var(--warn)" : "var(--bad)"}">${sc}/5</div>
+        <div class="small mute">${taps.length > 6 ? "Too many taps: scored 0. Tap only when you see a real hazard." : sc ? "Points for when you first reacted inside the hazard window." : taps.length ? "Your taps were outside the hazard window." : "No tap in time."}</div>
+        <div class="tline"><div class="win" style="left:${pct(clip.win[0])};width:${pct(clip.win[1] - clip.win[0])}"></div>${taps.map(x => `<i style="left:${pct(x)}"></i>`).join("")}</div>
+        <div class="small mute row"><span class="grow">0s</span><span>${clip.dur}s</span></div><div class="small mute">Green: scoring window (earlier = more points). Red ticks: your taps.</div>
+        <p><b>${esc(clip.title)}.</b> ${esc(clip.why)}</p>
+        <div class="row"><button class="btn ghost grow" data-a="hzretry" data-id="${id}">Try again</button><button class="btn grow" data-a="hznext" data-id="${id}">Next clip</button></div></div>`; } });
+    go.onclick = () => { go.style.display = "none"; tap.style.display = ""; ANIM.play(); };
+    const hit = e => { e.preventDefault(); if (!ANIM || !ANIM.playing) return; taps.push(ANIM.time); tap.classList.remove("flash"); void tap.offsetWidth; tap.classList.add("flash");
+      stage.insertAdjacentHTML("beforeend", `<span class="flag" style="left:${(taps.length * 7) % 90 + 4}%">⚑</span>`); };
+    tap.addEventListener("pointerdown", hit); stage.addEventListener("pointerdown", hit);
+  };
+  const i = SC.HAZARDS.indexOf(clip);
+  return `<button class="back" data-a="back">‹ Back</button><div class="card"><div class="mute small">Hazard clip ${i + 1} of ${SC.HAZARDS.length}${S.haz[id] != null ? " · best " + S.haz[id] + "/5" : ""}</div>
+    <div id="stage" class="hzstage"></div><div id="hzout"></div>
+    <button class="btn full" id="hzgo">▶ Start clip</button><button class="btn bad full hzbtn" id="hztap" style="display:none">⚠ Hazard!</button></div>`;
+}
+
+/* ---------- scenarios ---------- */
+let scen = null;
+function startScen(){ scen = {items: shuffle(SC.SCEN.map((_, i) => i)).slice(0, 10), pos:0, right:0, ans:null}; openV("scen"); }
+function vScen(){
+  if (!scen) return vPractice();
+  if (scen.pos >= scen.items.length){ const pct = Math.round(scen.right / scen.items.length * 100);
+    if (!scen.saved){ scen.saved = true; S.scen.best = Math.max(S.scen.best || 0, pct); S.scen.last = pct; save(); }
+    return `<div class="card center"><h2>Scenarios done</h2>${ring(pct, 120)}<p class="mute">${pct >= 80 ? "Strong judgment." : "Review the explanations and try again: the set is reshuffled."}</p><button class="btn full" data-a="scenend">Finish</button></div>`; }
+  const sc = SC.SCEN[scen.items[scen.pos]], a = scen.ans, ok = a != null && a === sc.ans;
+  let h = `<button class="back" data-a="scenend">‹ Stop</button><div class="card"><div class="row small mute"><span class="grow">Scenario ${scen.pos + 1} of ${scen.items.length}</span><span>${scen.right} right</span></div>
+    <div class="bar" style="margin:8px 0 12px"><i style="width:${scen.pos / scen.items.length * 100}%"></i></div><h2 class="q">${esc(sc.q)}</h2>
+    <div class="diagram scen ${sc.mode === "tap" && a == null ? "tapme" : ""} ${a != null ? "answered" : ""}" data-ans="${sc.mode === "tap" ? sc.ans : ""}" data-got="${a != null ? a : ""}">${sc.scene()}</div>`;
+  if (sc.mode === "choice") sc.opts.forEach((o, k) => { let cls = ""; if (a != null){ if (k === sc.ans) cls = "right"; else if (k === a) cls = "wrong"; } h += `<button class="opt ${cls}" data-a="scanswer" data-k="${k}" ${a != null ? "disabled" : ""}>${esc(o)}</button>`; });
+  else if (a == null) h += `<p class="small mute center">Tap a car (or lane) on the picture.</p>`;
+  if (a != null) h += `<div class="explain">${ok ? "<b>Right.</b> " : "<b>Not quite.</b> "}${esc(sc.why)}</div><div style="height:12px"></div><button class="btn full" data-a="scnext">${scen.pos + 1 < scen.items.length ? "Next" : "See score"}</button>`;
+  POST = () => { const d = document.querySelector(".diagram.scen"); if (!d || a == null || sc.mode !== "tap") return;
+    d.querySelectorAll(".pick").forEach(g => { if (g.dataset.id === sc.ans) g.classList.add("pick-right"); else if (g.dataset.id === String(a)) g.classList.add("pick-wrong"); }); };
+  return h + `</div>`;
+}
+function scAnswer(v){ if (!scen || scen.ans != null) return; const sc = SC.SCEN[scen.items[scen.pos]]; scen.ans = v; if (v === sc.ans) scen.right++; render(); }
 
 /* ---------- Path (home) ---------- */
 function vPath(){
@@ -201,11 +297,13 @@ function vPath(){
     <div style="height:12px"></div><button class="btn full" data-a="setup">Start</button>
     <p class="small mute">Not sure of the date? Use today; you can change it in Settings (⚙).</p></div>`;
   }
-  const el = eligibleDate(), left = Math.ceil((el - today()) / DAY), rd = readiness();
-  let when;
-  if (S.testDate){ const tl = Math.ceil((S.testDate - today()) / DAY); when = tl > 0 ? `Road test in <b>${tl} days</b> (${fmtDay(S.testDate)})` : tl === 0 ? "<b>Road test today. You've got this.</b>" : `Road test was ${fmtDay(S.testDate)}`; }
-  else when = left > 0 ? `Road test allowed in <b>${left} days</b> (${fmtDay(el)})` : `You can take the road test now`;
-  h += `<div class="card status"><div class="row"><div class="grow small">${when}</div><div class="pill">${rd.score}% ready</div></div><div class="bar" style="margin-top:8px"><i style="width:${rd.score}%"></i></div></div>`;
+  const el = eligibleDate(), left = Math.ceil((el - today()) / DAY), M = model();
+  let big, small;
+  if (S.testDate){ const tl = Math.ceil((S.testDate - today()) / DAY); big = tl > 0 ? tl : tl === 0 ? "Today" : "Done"; small = tl > 0 ? `days to your road test · ${fmtDay(S.testDate)}` : tl === 0 ? "Road test today. You've got this." : "Road test date has passed"; }
+  else if (left > 0){ big = left; small = `days until you can take the road test · ${fmtDay(el)}`; }
+  else { big = "Now"; small = "You can take the road test. Book at drive.mn.gov when ready."; }
+  h += `<div class="hero"><div class="heroL"><div class="hbig">${big}</div><div class="hsmall">${small}</div>
+      <button class="hlink" data-a="ready">Readiness report ›</button></div><div class="heroR" data-a="ready">${ring(M.score, 104, 10)}<div class="hsmall center">test ready</div></div></div>`;
   if (S.timer) h += `<div class="card" style="border-color:var(--good)"><div class="row"><div class="grow"><b>Drive in progress</b><div class="small mute">Started ${new Date(S.timer.start).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div></div><div class="timer" id="tmr" style="font-size:26px"></div></div><div style="height:10px"></div><button class="btn good full" data-a="tab" data-v="log">Open drive</button></div>`;
   const cur = currentStep();
   if (cur){ const st = STAGES[cur.si].steps[cur.k]; const [a, b] = stepLabel(st);
@@ -214,6 +312,7 @@ function vPath(){
       <button class="btn full light" data-a="step" data-si="${cur.si}" data-k="${cur.k}">${st.t === "task" ? "Mark done" : "Continue"}</button></div>`;
   } else h += `<div class="card next"><h2>Every step done</h2><p>You're ready. Book the test, drive the area around the exam station, and stay calm.</p></div>`;
   const openI = openStage != null ? openStage : (cur ? cur.si : -1);
+  if (M.rec.length) h += `<h3 class="sec">Coach's pick</h3>${recBtn(M.rec[0])}`;
   h += `<h3 class="sec">Your path</h3><div class="stages">`;
   STAGES.forEach((sg, si) => { const pr = stageProgress(si); const done = pr.d === pr.n, isCur = cur && cur.si === si;
     h += `<div class="stage ${done ? "done" : ""} ${isCur ? "cur" : ""}"><button class="stagehead" data-a="stage" data-si="${si}"><span class="num ${done ? "done" : ""}">${done ? "✓" : si + 1}</span>
@@ -252,6 +351,10 @@ function vPractice(){
   const known = qs.filter(x => x.box >= 2).length, missed = QUIZ.filter((_, i) => S.q[i] && S.q[i].lastWrong).length;
   let h = `<div class="card"><h2>Daily review</h2><p class="small mute" style="margin-top:0">10 questions a day. Ones you miss come back until they stick.</p><div class="stats"><div class="stat"><b>${known}</b><span>known</span></div><div class="stat"><b>${dq.due.length}</b><span>due today</span></div><div class="stat"><b>${QUIZ.length - qs.length}</b><span>not seen</span></div></div>
     <div style="height:12px"></div><button class="btn full" data-a="startquiz" data-m="daily">Start daily 10</button></div>
+    <h3 class="sec">Judgment training</h3><div class="list">
+    <button class="item" data-a="scen"><span class="num">🧭</span><span><div class="t">What would you do?</div><div class="s">${SC.SCEN.length} scenarios: right of way, buses, sirens${S.scen.best != null ? " · best " + S.scen.best + "%" : ""}</div></span><span class="chev">›</span></button>
+    <button class="item" data-a="hazards"><span class="num">⚠️</span><span><div class="t">Hazard perception</div><div class="s">${SC.HAZARDS.length} clips: spot danger early, scored 0 to 5</div></span><span class="chev">›</span></button></div>
+    <h3 class="sec">Watch the maneuvers</h3><div class="mvgrid">${SC.MANEUVERS.map(m => `<button class="mv" data-a="watch" data-id="${m.id}"><span class="play">▶</span><b>${esc(m.title)}</b>${S.watched[m.id] ? '<span class="pill good">watched</span>' : ""}</button>`).join("")}</div>
     <h3 class="sec">Look things up</h3><div class="list">
     <button class="item" data-a="signs"><span class="num">⬥</span><span><div class="t">Road signs</div><div class="s">Colors, shapes and 22 signs, with a quiz</div></span><span class="chev">›</span></button>
     <button class="item" data-a="rules"><span class="num">#</span><span><div class="t">Minnesota numbers</div><div class="s">Speeds, distances, limits on one page</div></span><span class="chev">›</span></button>
@@ -277,6 +380,7 @@ function vLesson(id){
     <h3>${esc(c.h)}</h3>${c.img ? DG.get(c.img) : ""}${c.b}
     <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="lc" data-d="-1" ${lessonCard === 0 ? "disabled" : ""}>‹ Prev</button><span class="grow center small mute">${lessonCard+1} / ${l.cards.length}</span>
     ${lessonCard < l.cards.length - 1 ? `<button class="btn" data-a="lc" data-d="1">Next ›</button>` : `<button class="btn good" data-a="lessonread" data-id="${id}">Finish ✓</button>`}</div></div>
+    ${SC.MANEUVERS.filter(m => m.lesson === id).map(m => `<button class="item watchbtn" data-a="watch" data-id="${m.id}"><span class="sicon">▶</span><span class="grow"><div class="t">Watch: ${esc(m.title)}</div><div class="s">Animated, step by step</div></span><span class="chev">›</span></button>`).join("")}
     <div class="card"><h2>In-car drills</h2><p class="small mute">Check off each one when you've done it well with your supervisor.</p>`;
   l.drill.forEach((d, i) => { h += `<div class="check ${st.drill && st.drill[i] ? "on" : ""}" data-a="drill" data-id="${id}" data-i="${i}"><span class="box">${st.drill && st.drill[i] ? "✓" : ""}</span><span class="lbl">${esc(d)}</span></div>`; });
   const qn = QUIZ.filter(q => q[0] === id).length;
@@ -454,7 +558,7 @@ function vSettings(){
     <div class="row"><button class="btn alt grow" data-a="export">Download backup</button><button class="btn ghost grow" data-a="import">Restore</button></div>
     <input type="file" id="file" accept=".json,application/json" style="display:none">
     <div style="height:10px"></div><button class="btn ghost full sm" data-a="snapshots">Restore a daily snapshot</button><div id="snaps"></div></div>
-    <div class="card"><h2>About</h2><p class="small">Road Ready ${esc(ver)}. Content follows the Minnesota Driver's Manual, Minnesota Statutes chapters 169 and 171, and DVS road test pages (checked December 2026). It is a study aid, not legal advice: confirm rules at <a href="https://dps.mn.gov/divisions/dvs" target="_blank" rel="noopener">dps.mn.gov</a>.</p>
+    <div class="card"><h2>About</h2><p class="small">Road Ready 3 (${esc(ver)}). Content follows the Minnesota Driver's Manual, Minnesota Statutes chapters 169 and 171, and DVS road test pages (checked December 2026). It is a study aid, not legal advice: confirm rules at <a href="https://dps.mn.gov/divisions/dvs" target="_blank" rel="noopener">dps.mn.gov</a>.</p>
     <button class="btn ghost full sm" data-a="reset">Erase all progress</button></div>`;
 }
 function exportBackup(){
@@ -487,6 +591,19 @@ document.addEventListener("click", e => {
     case "drill": { const st = S.lessons[d.id] || (S.lessons[d.id] = {drill:[]}); st.drill = st.drill || []; st.drill[d.i] = !st.drill[d.i]; save(); render(); break; }
     case "rules": openV("rules"); break;
     case "library": openV("library"); break;
+    case "ready": openV("ready"); break;
+    case "watch": openV("maneuver", d.id); break;
+    case "hazards": openV("hazards"); break;
+    case "hazard": openV("hazard", d.id); break;
+    case "hzretry": render(); break;
+    case "hznext": { const i = SC.HAZARDS.findIndex(x => x.id === d.id); const nx = SC.HAZARDS[(i + 1) % SC.HAZARDS.length]; R.arg = nx.id; render(); window.scrollTo(0,0); break; }
+    case "scen": startScen(); break;
+    case "pick": { const box = el.closest(".diagram.scen"); if (box && box.classList.contains("tapme")) scAnswer(d.id); break; }
+    case "scanswer": scAnswer(+d.k); break;
+    case "scnext": scen.pos++; scen.ans = null; render(); window.scrollTo(0,0); break;
+    case "scenend": scen = null; back(); break;
+    case "rec": { const ra = d.ra; if (ra === "lesson"){ lessonCard = 0; openV("lesson", d.id); } else if (ra === "plan") openV("plan", +d.id); else if (ra === "quiz") startQuiz("lesson", d.id);
+      else if (ra === "signquiz") startQuiz("signs"); else if (ra === "hazards") openV("hazards"); else if (ra === "scen") startScen(); else if (ra === "tab") go(d.id); break; }
     case "step": doStep(STAGES[+d.si].steps[+d.k]); break;
     case "stage": { const cur = currentStep(); const openI = openStage != null ? openStage : (cur ? cur.si : -1); openStage = openI === +d.si ? -1 : +d.si; render(); break; }
     case "signs": openV("signs"); break;
