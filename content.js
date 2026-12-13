@@ -7,17 +7,17 @@ const LESSONS = [
   where: "Parked car, engine off then on",
   cards: [
     { h: "Why this comes first", b: `<p>Your road test starts before the car moves. The examiner asks you to show the vehicle controls in the parking lot. If you fumble the wipers or can't find the defroster, you start nervous. Learn the car you will test in until every control is automatic.</p>` },
-    { h: "Get set: seat, belt, mirrors", b: `<ol>
+    { h: "Get set: seat, belt, mirrors", img: "mirrors", b: `<ol>
 <li><b>Seat:</b> you can press the brake fully with a slight bend in your knee. Wrists rest on top of the wheel with your back against the seat.</li>
 <li><b>Headrest:</b> middle of the headrest level with the back of your head.</li>
 <li><b>Seat belt:</b> lap belt low across the hips, shoulder belt across the chest. In Minnesota everyone in the car must be belted while you have a permit.</li>
 <li><b>Inside mirror:</b> frames the whole rear window.</li>
 <li><b>Side mirrors:</b> lean your head to the driver's window and set the left mirror so you just lose sight of your own car. Lean to the middle and do the same on the right. This shrinks the blind spots.</li>
 </ol>` },
-    { h: "The examiner's control check", b: `<p>Minnesota DVS lists these as things you show before leaving the lot. Practice naming and using each one in under a minute:</p>
+    { h: "The examiner's control check", img: "dash", b: `<p>Minnesota DVS lists these as things you show before leaving the lot. Practice naming and using each one in under a minute:</p>
 <ul class="chk"><li>Seat adjustment</li><li>Seat belt</li><li>Parking (emergency) brake</li><li>Headlights, low and high beam</li><li>Hazard lights</li><li>Turn signals</li><li>Horn</li><li>Windshield wipers and washer</li><li>Defroster and fan</li><li>Mirrors</li><li>Fuel gauge</li></ul>
 <p>The examiner also checks that the brake lights, turn signals, headlights, doors and belts work. A burned-out bulb can end your test before it starts, so walk around the car the day before.</p>` },
-    { h: "Hands and feet", b: `<ul>
+    { h: "Hands and feet", img: "handsfeet", b: `<ul>
 <li>Hands at <b>9 and 3</b> (or 8 and 4). Not 10 and 2: an airbag can throw your hands into your face.</li>
 <li>Right foot only, for both pedals. Heel on the floor, pivot between brake and gas. The left foot rests.</li>
 <li>Start the car with your foot on the brake. Shift to Drive or Reverse only with the brake pressed.</li>
@@ -46,27 +46,28 @@ const LESSONS = [
   id: "turns", n: 3, title: "Turns and intersections", sub: "Signals, stops, right of way, left turns",
   where: "Quiet residential streets, then busier town streets",
   cards: [
-    { h: "Full stops, every time", b: `<p>A rolling stop is one of the most common road test failures. At a stop sign, stop behind the white stop line. If there is no line, stop before the crosswalk. If there is no crosswalk, stop before the intersection. Feel the car settle back and count "one thousand one". Then creep forward to see if your view is blocked.</p>` },
+    { h: "Full stops, every time", img: "stopline", b: `<p>A rolling stop is one of the most common road test failures. At a stop sign, stop behind the white stop line. If there is no line, stop before the crosswalk. If there is no crosswalk, stop before the intersection. Feel the car settle back and count "one thousand one". Then creep forward to see if your view is blocked.</p>` },
     { h: "Signal early", b: `<p>Minnesota law requires a signal <b>at least 100 feet before you turn</b> (about one house lot in town). Signal before you brake, so drivers behind know why you are slowing. Check that the signal cancels after the turn.</p>` },
-    { h: "Who goes first", b: `<ul>
+    { h: "Who goes first", img: "fourway", b: `<ul>
 <li><b>Four-way stop:</b> first to stop goes first. If two arrive together, the driver on the <b>right</b> goes first.</li>
 <li><b>Uncontrolled intersection:</b> yield to the vehicle on your right.</li>
 <li><b>Turning left:</b> yield to oncoming traffic and pedestrians.</li>
 <li><b>Entering from a driveway or alley:</b> stop before the sidewalk and yield to everyone.</li>
 <li>Right of way is <b>given</b>, never taken. If another driver makes a mistake, let them have it.</li>
 </ul>` },
-    { h: "Turning into the right lane", b: `<ul>
+    { h: "Turning into the right lane", img: "turnpaths", b: `<ul>
 <li><b>Right turn:</b> start from the right lane, stay close to the curb and end in the right lane.</li>
 <li><b>Left turn:</b> start from the left part of your lane (or the left turn lane), enter the intersection, keep your wheels <b>straight</b> while you wait, and finish in the lane nearest the center line. Wheels straight matters: if someone hits you from behind, you won't be pushed into oncoming traffic.</li>
 <li>On multi-lane roads, finish your turn in the matching lane, then change lanes later.</li>
 </ul>` },
-    { h: "Red lights and arrows", b: `<ul>
+    { h: "Red lights and arrows", img: "lights", b: `<ul>
 <li><b>Right on red</b> is allowed after a full stop unless a sign says NO TURN ON RED. Yield to pedestrians and traffic.</li>
 <li><b>Left on red</b> is allowed in Minnesota only from a one-way street onto another one-way street, after a full stop.</li>
 <li><b>Flashing yellow arrow:</b> left turns allowed, but you must yield to oncoming traffic and pedestrians.</li>
 <li><b>Flashing red:</b> treat like a stop sign. <b>Flashing yellow:</b> slow down and proceed with care.</li>
 <li><b>Signal out:</b> treat it like a four-way stop.</li>
 </ul>` },
+    { h: "Hand signals", img: "handsig", b: `<p>If your turn signals stop working, use hand signals with your left arm out the window: straight out for a left turn, bent up for a right turn, bent down to stop or slow. Examiners rarely ask, but it is in the Minnesota manual and on the knowledge test.</p>` },
     { h: "One-way streets", b: `<p>DVS lists one-way streets as a skill examiners may test. Downtown Rochester has many. Look for ONE WAY signs and for parked cars all facing the same direction. To turn left from a one-way street, start in the far left lane. To turn left onto a one-way street, finish in the far left lane.</p>` }
   ],
   drill: ["Full stops at 10 stop signs, bumper behind the line, count one-second", "Signal 100 feet before every turn (count the houses)", "Left turns with wheels straight while waiting", "Finish every turn in the correct lane", "Drive a downtown loop with one-way streets"]
@@ -78,7 +79,7 @@ const LESSONS = [
     { h: "Minnesota speed limits", b: `<p>When no sign is posted:</p>
 <ul><li><b>10 mph</b> in alleys</li><li><b>30 mph</b> in urban districts (towns and cities)</li><li><b>55 mph</b> on most other roads</li><li><b>65 mph</b> on expressways and urban interstates</li><li><b>70 mph</b> on rural interstates</li></ul>
 <p>Some cities post 20 or 25 on residential streets, and school zones have their own limits. The posted limit is the maximum under ideal conditions. In snow or rain you are expected to go slower. On the road test, driving well under the limit for no reason can also cost you points.</p>` },
-    { h: "Three seconds of space", b: `<p>Pick a fixed point like a sign. When the car ahead passes it, count "one thousand one, one thousand two, one thousand three". If you reach it before you finish, back off. Use <b>at least 3 seconds</b> in good conditions, and much more in rain, snow, or behind motorcycles and big trucks. On ice, think 8 to 10 seconds.</p>` },
+    { h: "Three seconds of space", img: "follow3", b: `<p>Pick a fixed point like a sign. When the car ahead passes it, count "one thousand one, one thousand two, one thousand three". If you reach it before you finish, back off. Use <b>at least 3 seconds</b> in good conditions, and much more in rain, snow, or behind motorcycles and big trucks. On ice, think 8 to 10 seconds.</p>` },
     { h: "Look far, look wide", b: `<ul>
 <li>Look <b>12 to 15 seconds ahead</b>, about a block in town. New drivers stare at the hood; good drivers read traffic early.</li>
 <li>Check your mirrors every 5 to 8 seconds, and always before you slow or change position.</li>
@@ -86,6 +87,7 @@ const LESSONS = [
 <li>Move your eyes. Examiners watch your head; make your checks visible.</li>
 </ul>` },
     { h: "Lane position", b: `<p>Stay centered in your lane. New drivers often drift right toward parked cars or the shoulder because they are afraid of oncoming traffic. Look down the middle of your lane far ahead and the car will center itself. Keep a space cushion: if you can, don't drive beside other cars for long, and stay out of trucks' blind spots.</p>` },
+    { h: "Road markings", img: "markings", b: `<ul><li><b>Yellow lines</b> separate traffic going in opposite directions. <b>White lines</b> separate lanes going the same way.</li><li>A <b>solid line</b> on your side: don't cross it to pass. A <b>dashed line</b>: you may pass or change lanes when it is safe.</li><li>A <b>center turn lane</b> (solid and dashed yellow on both sides) is only for left turns from either direction. Don't drive in it to pass.</li><li>A wide <b>white stop line</b> shows where to stop. Arrows in a lane show which way that lane must go.</li></ul>` },
     { h: "Hills and curves", b: `<p>Slow down before a curve, not in it, then gently accelerate through it. Don't pass on hills or curves where you can't see oncoming traffic. Yellow center lines with a solid line on your side mean no passing.</p>` }
   ],
   drill: ["Hold the speed limit within 3 mph for 5 minutes (no speeding, no crawling)", "Count 3-second following distance 10 times", "Say out loud what you see 12 seconds ahead (commentary driving)", "Mirror check before every brake", "Stay centered for a full mile on a two-lane road"]
@@ -94,7 +96,7 @@ const LESSONS = [
   id: "lanes", n: 5, title: "Lane changes and highways", sub: "Mirror, signal, blind spot, merge, exit",
   where: "Multi-lane roads, then a highway like US 52 at quiet times",
   cards: [
-    { h: "The lane change routine", b: `<ol>
+    { h: "The lane change routine", img: "lanechange", b: `<ol>
 <li><b>Mirror:</b> inside mirror, then side mirror.</li>
 <li><b>Signal:</b> give others a few seconds of warning.</li>
 <li><b>Blind spot:</b> quick look over your shoulder in the direction you are moving. This head check is what examiners watch for.</li>
@@ -102,8 +104,8 @@ const LESSONS = [
 <li><b>Cancel</b> the signal.</li>
 </ol>
 <p>Never change lanes in an intersection or across a solid white line.</p>` },
-    { h: "Entering a highway", b: `<p>Use the entrance ramp to <b>speed up to the speed of traffic</b>. Merging slowly is dangerous. Signal, check your mirror and blind spot, find a gap and blend in. Traffic on the highway should make room if it can, but you must yield.</p>` },
-    { h: "The zipper merge", b: `<p>When a lane is closed ahead (common in Minnesota road construction), MnDOT asks drivers to use <b>both lanes until the merge point</b>, then take turns like a zipper. When traffic is moving fast and freely, merge early when it is safe.</p>` },
+    { h: "Entering a highway", img: "merge", b: `<p>Use the entrance ramp to <b>speed up to the speed of traffic</b>. Merging slowly is dangerous. Signal, check your mirror and blind spot, find a gap and blend in. Traffic on the highway should make room if it can, but you must yield.</p>` },
+    { h: "The zipper merge", img: "zipper", b: `<p>When a lane is closed ahead (common in Minnesota road construction), MnDOT asks drivers to use <b>both lanes until the merge point</b>, then take turns like a zipper. When traffic is moving fast and freely, merge early when it is safe.</p>` },
     { h: "Exiting", b: `<p>Move into the exit lane early. Signal, then slow down <b>on the exit ramp</b>, not on the highway. Watch your speedometer after exiting: after highway speeds, 40 feels slow even when it isn't. If you miss your exit, take the next one. Never back up on a highway.</p>` },
     { h: "Move Over law", b: `<p>When a vehicle is stopped on the side of the road with flashing lights (police, ambulance, tow truck, road crew, and also any stopped vehicle with its hazards on), move over one full lane if you can. If you can't, slow down a lot as you pass.</p>` }
   ],
@@ -114,8 +116,7 @@ const LESSONS = [
   where: "Parking lot with cones, then quiet streets",
   cards: [
     { h: "What the test may include", b: `<p>Minnesota DVS lists <b>parking on a hill</b> and <b>parallel parking</b> as skills examiners test. Driving guides also mention a 90-degree backing maneuver. Common mistakes are hitting the curb or markers, ending far from the curb, not checking around the car before backing, and not setting the parking brake on a hill.</p>` },
-    { h: "Parallel parking, step by step", b: `<div class="pp"></div>
-<ol>
+    { h: "Parallel parking, step by step", img: "pp", b: `<ol>
 <li><b>Check and signal.</b> Signal right. Check mirrors.</li>
 <li><b>Line up.</b> Stop beside the car (or front marker) in front of the space, about 2 to 3 feet away from it, with your rear bumpers lined up.</li>
 <li><b>Look back, then back slowly.</b> Shift to Reverse. Look over your right shoulder. Back straight until your rear bumper passes their rear bumper.</li>
@@ -124,22 +125,21 @@ const LESSONS = [
 <li><b>Center.</b> Pull forward to center in the space. Wheels straight. You should be <b>within 12 inches of the curb</b>.</li>
 <li><b>To leave:</b> signal left, check mirrors and blind spot over your left shoulder, pull out when clear.</li>
 </ol>` },
-    { h: "Hill parking", b: `<div class="hill"></div>
-<p>The rule: turn your wheels so that if the brake fails, the car rolls <b>into the curb or off the road</b>, never into traffic.</p>
+    { h: "Hill parking", img: "hill", b: `<p>The rule: turn your wheels so that if the brake fails, the car rolls <b>into the curb or off the road</b>, never into traffic.</p>
 <ul>
 <li><b>Downhill, with or without curb:</b> wheels turned <b>toward the curb</b> (right).</li>
 <li><b>Uphill with a curb:</b> wheels turned <b>away from the curb</b> (left). Let the car roll back gently until the front tire rests against the curb.</li>
 <li><b>Uphill, no curb:</b> wheels turned <b>to the right</b>, toward the edge of the road.</li>
 </ul>
 <p>Then: set the <b>parking brake</b>, shift to Park. To leave: signal, check mirrors and blind spot, release the brake, straighten as you pull out.</p>` },
-    { h: "Angle and 90-degree parking", b: `<ul>
+    { h: "Angle and 90-degree parking", img: "angle", b: `<ul>
 <li>Stay about 5 to 8 feet away from the parked cars as you approach so you have room to swing.</li>
 <li>Start turning when your front bumper (or side mirror) reaches the first line of the space.</li>
 <li>Turn sharply, then straighten when you are centered and pull in until the front is at the end of the space.</li>
 <li><b>Backing into a space:</b> pull past it, look back over your shoulder, use both mirrors, and back slowly. Small steering inputs.</li>
 <li>Backing out: creep, look in every direction, and yield to everyone.</li>
 </ul>` },
-    { h: "Three-point turn", b: `<p>To turn around on a narrow street when the examiner asks:</p><ol><li>Pull to the right curb and stop. Signal left, check mirrors and blind spot.</li><li>Turn the wheel fully left and move slowly across to the far curb. Stop before touching it.</li><li>Shift to Reverse, look over your right shoulder, turn the wheel fully right and back up slowly. Stop before the curb.</li><li>Shift to Drive, turn the wheel left and drive forward into your lane.</li></ol><p>Don't do it near hills, curves, or busy traffic. Going around the block is often safer.</p>` },
+    { h: "Three-point turn", img: "threept", b: `<p>To turn around on a narrow street when the examiner asks:</p><ol><li>Pull to the right curb and stop. Signal left, check mirrors and blind spot.</li><li>Turn the wheel fully left and move slowly across to the far curb. Stop before touching it.</li><li>Shift to Reverse, look over your right shoulder, turn the wheel fully right and back up slowly. Stop before the curb.</li><li>Shift to Drive, turn the wheel left and drive forward into your lane.</li></ol><p>Don't do it near hills, curves, or busy traffic. Going around the block is often safer.</p>` },
     { h: "Illegal parking spots in Minnesota", b: `<ul>
 <li>Within <b>10 feet</b> of a fire hydrant</li>
 <li>Within <b>20 feet</b> of a crosswalk at an intersection</li>
@@ -155,7 +155,7 @@ const LESSONS = [
   id: "round", n: 7, title: "Roundabouts", sub: "Rochester has many: yield, enter, exit",
   where: "Single-lane roundabouts first, then two-lane ones",
   cards: [
-    { h: "The basic rule", b: `<p>Traffic in a roundabout moves <b>counterclockwise</b>. Drivers entering <b>yield</b> to traffic already in the roundabout, which comes from your left. Once you are in, you have the right of way. Don't stop inside it unless you must to avoid a crash.</p>` },
+    { h: "The basic rule", img: "round1", b: `<p>Traffic in a roundabout moves <b>counterclockwise</b>. Drivers entering <b>yield</b> to traffic already in the roundabout, which comes from your left. Once you are in, you have the right of way. Don't stop inside it unless you must to avoid a crash.</p>` },
     { h: "Step by step", b: `<ol>
 <li><b>Slow down</b> (about 15 to 20 mph) as you approach and read the lane signs.</li>
 <li><b>Yield to pedestrians</b> in the crosswalk before the yield line.</li>
@@ -164,7 +164,7 @@ const LESSONS = [
 <li><b>Signal right</b> just before your exit.</li>
 <li><b>Exit</b> and watch for pedestrians in the exit crosswalk.</li>
 </ol>` },
-    { h: "Two-lane roundabouts", b: `<ul>
+    { h: "Two-lane roundabouts", img: "round2", b: `<ul>
 <li>Choose your lane <b>before</b> you enter, using the signs and road arrows.</li>
 <li>Usually: right lane to turn right or go straight, left lane to go straight, turn left or make a U-turn.</li>
 <li>Don't drive beside large trucks inside a roundabout: they may need both lanes.</li>
@@ -179,7 +179,7 @@ const LESSONS = [
   cards: [
     { h: "Pedestrians", b: `<p>Stop for pedestrians in <b>any crosswalk</b>, marked or not. Every intersection has a legal crosswalk even if there is no paint. Never pass a car that is stopped for a pedestrian. Be extra careful turning right on red: look right for people stepping off the curb.</p>` },
     { h: "Bicycles", b: `<ul><li>Give bicyclists at least <b>3 feet</b> when passing, and more at higher speeds. Change lanes if you have to.</li><li>Bicyclists may use the full lane.</li><li>Check for bikes before turning right and before opening your door.</li></ul>` },
-    { h: "School buses", b: `<p>When a school bus has its <b>red lights flashing and stop arm out</b>, stop at least <b>20 feet</b> away, from either direction. Wait until the lights stop and the arm is pulled in. The exception is if you are on the opposite side of a road divided by a median or barrier. <b>Flashing yellow</b> lights on a bus mean it is about to stop: slow down and prepare to stop. Passing a stopped school bus is a serious violation.</p>` },
+    { h: "School buses", img: "bus", b: `<p>When a school bus has its <b>red lights flashing and stop arm out</b>, stop at least <b>20 feet</b> away, from either direction. Wait until the lights stop and the arm is pulled in. The exception is if you are on the opposite side of a road divided by a median or barrier. <b>Flashing yellow</b> lights on a bus mean it is about to stop: slow down and prepare to stop. Passing a stopped school bus is a serious violation.</p>` },
     { h: "Emergency vehicles", b: `<p>When you hear a siren or see flashing lights coming, pull to the <b>right edge</b> of the road and stop until it passes. If you're in an intersection, clear the intersection first. Don't follow within 500 feet of a fire truck answering an alarm.</p>` },
     { h: "Big trucks and snowplows", b: `<ul><li>If you can't see a truck's mirrors, the driver can't see you.</li><li>Trucks swing wide on right turns: never squeeze in on the right.</li><li><b>Snowplows:</b> stay well back, never pass on the right, and expect sudden stops and snow clouds. In whiteout, slow down and don't drive into a cloud of snow.</li></ul>` },
     { h: "Railroad crossings", b: `<p>Slow down, look and listen. When lights flash, gates are down, or a train is coming, stop <b>between 10 and 50 feet</b> from the nearest rail. Never drive around gates. Don't stop on the tracks; only cross when there is room on the other side. If your car stalls on tracks with a train coming, get out and move away at an angle toward the train.</p>` }
@@ -210,7 +210,7 @@ const LESSONS = [
 <li>Don't use cruise control on slippery roads.</li>
 <li>4-wheel or all-wheel drive helps you go, not stop.</li>
 </ul>` },
-    { h: "If you skid", b: `<ol>
+    { h: "If you skid", img: "skid", b: `<ol>
 <li>Take your feet off the gas.</li>
 <li><b>Look and steer where you want the car to go.</b> Don't stare at what you're afraid of hitting.</li>
 <li>With anti-lock brakes (ABS, most cars), press the brake <b>firmly and hold</b>. A buzzing pedal is normal. Don't pump.</li>
@@ -487,7 +487,7 @@ LESSONS.unshift({
   id: "start", n: 0, title: "Starting from zero", sub: "Car, supervisor, and how practice works",
   where: "At home",
   cards: [
-    { h: "What your permit lets you do", b: `<p>With a Minnesota instruction permit you may drive only with a <b>licensed driver age 18 or older sitting in the front passenger seat</b>. Carry your permit every time. Everyone in the car wears a belt. No phone use at all while driving.</p>` },
+    { h: "What your permit lets you do", img: "supervisor", b: `<p>With a Minnesota instruction permit you may drive only with a <b>licensed driver age 18 or older sitting in the front passenger seat</b>. Carry your permit every time. Everyone in the car wears a belt. No phone use at all while driving.</p>` },
     { h: "No car? Three ways to practice", b: `<ol>
 <li><b>A friend or colleague's car</b> with them supervising. The owner's insurance usually covers a permit driver they allow to drive, but ask them to check their policy first.</li>
 <li><b>A driving school.</b> Rochester has several that teach adults. An instructor's car has a passenger brake, which is the safest way to do your very first drives. Even 3 to 5 lessons early, plus 1 before the test, makes a big difference.</li>
@@ -524,4 +524,26 @@ const PLAN = [
   {t:"Night drive", where:"Familiar streets after dark", min:40, lessons:["winter"], goals:["Headlights and dimming high beams","Slower speed, wider scanning","Watch for deer at the edges"]},
   {t:"Winter and weather", where:"Snowy empty lot, then quiet roads", min:40, lessons:["winter","emerg"], goals:["Feel ABS at low speed","Gentle everything","Bridges freeze first","Extra following distance"]},
   {t:"Mock road test", where:"Around the Rochester exam station", min:45, lessons:["testday"], goals:["Full mock test in the Test tab","Score under 8 minor faults, zero critical","Repeat until you pass twice in a row"]}
+];
+
+/* The path: 8 stages in order. Each step is done automatically when its condition is met.
+   read = lesson read, drive = plan drive done, quiz = lesson quiz 80%+, skills = listed skills Solid+, task = checked by hand. */
+const STAGES = [
+  {title:"Get ready", sub:"At home, before your first drive", steps:[
+    {t:"read", l:"start"}, {t:"read", l:"cockpit"}, {t:"quiz", l:"cockpit"},
+    {t:"task", k:"sup", text:"Find a supervisor and a car (or book a first lesson)"}]},
+  {title:"Parking lot basics", sub:"Control the car where nothing can go wrong", steps:[
+    {t:"read", l:"control"}, {t:"drive", i:0}, {t:"drive", i:1}, {t:"drive", i:2}, {t:"quiz", l:"control"}, {t:"skills", s:[0,1,2,3]}]},
+  {title:"Quiet streets", sub:"Stops, turns, right of way", steps:[
+    {t:"read", l:"turns"}, {t:"drive", i:3}, {t:"drive", i:4}, {t:"quiz", l:"turns"}, {t:"skills", s:[4,5,6,7,8]}]},
+  {title:"Town traffic", sub:"Speed, space, lights, lane changes", steps:[
+    {t:"read", l:"space"}, {t:"drive", i:5}, {t:"drive", i:6}, {t:"read", l:"lanes"}, {t:"drive", i:7}, {t:"quiz", l:"space"}, {t:"quiz", l:"lanes"}, {t:"skills", s:[10,11,12,13]}]},
+  {title:"Roundabouts and downtown", sub:"Rochester's roundabouts, one-way streets, people", steps:[
+    {t:"read", l:"round"}, {t:"drive", i:8}, {t:"read", l:"share"}, {t:"drive", i:11}, {t:"quiz", l:"round"}, {t:"quiz", l:"share"}, {t:"skills", s:[9,18,19]}]},
+  {title:"Parking skills", sub:"Parallel, hill, angle, three-point turn", steps:[
+    {t:"read", l:"parking"}, {t:"drive", i:9}, {t:"drive", i:10}, {t:"quiz", l:"parking"}, {t:"skills", s:[15,16,17]}]},
+  {title:"Highway, night and winter", sub:"Faster roads and Minnesota conditions", steps:[
+    {t:"drive", i:12}, {t:"read", l:"winter"}, {t:"drive", i:13}, {t:"drive", i:14}, {t:"read", l:"emerg"}, {t:"quiz", l:"winter"}, {t:"quiz", l:"emerg"}, {t:"skills", s:[14,20,21]}]},
+  {title:"Test ready", sub:"Mock tests, then book and pass", steps:[
+    {t:"read", l:"testday"}, {t:"signs"}, {t:"vcheck"}, {t:"drive", i:15}, {t:"mock"}, {t:"skills", s:"all"}, {t:"task", k:"book", text:"Book your road test at drive.mn.gov"}]}
 ];

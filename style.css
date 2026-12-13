@@ -101,3 +101,28 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .tbl{width:100%;border-collapse:collapse;font-size:14.5px}
 .tbl td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl td:first-child{font-weight:600;width:44%;padding-right:12px}
+/* path */
+.card.status{padding:12px 14px}
+.card.next{background:linear-gradient(135deg,#1f5fbf,#1a4a94);color:#fff;border:0}
+.card.next .t{font-size:18px;font-weight:700;line-height:1.3}
+.btn.light{background:#fff;color:#1a4a94}
+@media (prefers-color-scheme:dark){.card.next{background:linear-gradient(135deg,#21477f,#17325a)} .btn.light{color:#17325a!important}}
+.sicon{width:30px;height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:17px;border-radius:9px;background:var(--acc2)}
+.sicon.big{width:44px;height:44px;font-size:24px;background:rgba(255,255,255,.18);margin-right:4px}
+h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin:18px 4px 8px}
+.stages{display:flex;flex-direction:column;gap:8px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.stagehead{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:12px 14px;text-align:left}
+.stagehead .t{font-weight:700}.stagehead .s{font-size:13px;color:var(--mute)}
+.stagehead .num{width:34px;height:34px;border-radius:50%;background:var(--acc2);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.stagehead .num.done{background:var(--good);color:#fff}
+.stagehead .chev{color:var(--mute)}
+.bar.thin{height:4px;margin-top:6px}
+.steps{border-top:1px solid var(--line);padding:4px 10px 8px}
+.stepi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;text-align:left;font-size:15px}
+.stepi:last-child{border-bottom:0}
+.stepi .s{font-size:12.5px;color:var(--mute)}
+.stepi.done{color:var(--mute)} .stepi.done .sicon{background:var(--good2);color:var(--good);font-weight:700}
+.stepi.here{background:var(--acc2);border-radius:10px}
+.diagram{color:var(--ink)}

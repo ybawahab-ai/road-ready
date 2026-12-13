@@ -16,9 +16,9 @@ const toInput = t => { if (!t) return ""; const d = new Date(t); return `${d.get
 
 /* ---------- state ---------- */
 function blank(){ return { v:1, created:Date.now(), permitDate:0, age:"19", goalH:50, goalNight:15, testDate:0,
-  plan:{}, lessons:{}, q:{}, sg:{}, drives:[], timer:null, skills:{}, mocks:[], bring:{}, vcheck:{}, quizDays:{} }; }
+  plan:{}, lessons:{}, q:{}, sg:{}, drives:[], timer:null, skills:{}, mocks:[], bring:{}, vcheck:{}, quizDays:{}, lq:{}, tasks:{} }; }
 function normalize(s){ const b = blank(); s = Object.assign(b, s || {});
-  for (const k of ["plan","lessons","q","sg","skills","bring","vcheck","quizDays"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
+  for (const k of ["plan","lessons","q","sg","skills","bring","vcheck","quizDays","lq","tasks"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
   for (const k of ["drives","mocks"]) if (!Array.isArray(s[k])) s[k] = [];
   return s; }
 let S;
@@ -74,12 +74,55 @@ function dueQuestions(){ const now = Date.now(); const due = [], fresh = [];
   QUIZ.forEach((q, i) => { const st = S.q[i]; if (!st) fresh.push(i); else if (st.due <= now) due.push(i); });
   return {due, fresh}; }
 
+
+/* ---------- the path ---------- */
+const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝"};
+function stepDone(st){
+  switch (st.t){
+    case "read": return !!(S.lessons[st.l] && S.lessons[st.l].read);
+    case "drive": return !!S.plan[st.i];
+    case "quiz": return (S.lq[st.l] || 0) >= 80;
+    case "signs": return (S.lq.signs || 0) >= 80;
+    case "task": return !!S.tasks[st.k];
+    case "vcheck": return MOCK_START.every((_, i) => S.vcheck[i]);
+    case "mock": { const m = lastMocks(2); return m.length === 2 && m.every(x => x.pass); }
+    case "skills": { const ids = st.s === "all" ? SKILLS.map((_, i) => i) : st.s; return ids.every(i => (S.skills[i] || 0) >= 2); }
+  } return false;
+}
+function stepLabel(st){
+  switch (st.t){
+    case "read": { const l = lessonById(st.l); return ["Read: " + l.title, "Lesson " + l.n + " · about " + Math.max(4, l.cards.length * 2) + " min"]; }
+    case "drive": { const p = PLAN[st.i]; return ["Drive: " + p.t, p.where + " · about " + p.min + " min"]; }
+    case "quiz": { const l = lessonById(st.l); const sc = S.lq[st.l]; return ["Quiz: " + l.title, "Score 80% or more" + (sc != null ? " · best " + sc + "%" : "")]; }
+    case "signs": return ["Road sign quiz", "Score 80% or more" + (S.lq.signs != null ? " · best " + S.lq.signs + "%" : "")];
+    case "task": return [st.text, "Tick it when done"];
+    case "vcheck": return ["Show the examiner the car controls", "Lights, wipers, defroster and more, in your test car"];
+    case "mock": return ["Pass 2 mock tests in a row", "Supervisor scores you in the Test tab"];
+    case "skills": { const ids = st.s === "all" ? SKILLS.map((_, i) => i) : st.s; const ok = ids.filter(i => (S.skills[i] || 0) >= 2).length;
+      return [st.s === "all" ? "All skills Solid or better" : "Rate these skills: Solid or better", ok + " of " + ids.length + ": " + ids.slice(0, 4).map(i => SKILLS[i][1]).join(", ") + (ids.length > 4 ? "…" : "")]; }
+  } return ["", ""];
+}
+function stageProgress(si){ const st = STAGES[si].steps; const d = st.filter(stepDone).length; return {d, n:st.length}; }
+function currentStep(){ for (let si = 0; si < STAGES.length; si++){ const k = STAGES[si].steps.findIndex(x => !stepDone(x)); if (k >= 0) return {si, k}; } return null; }
+function doStep(st){
+  switch (st.t){
+    case "read": lessonCard = 0; openV("lesson", st.l); break;
+    case "drive": openV("plan", st.i); break;
+    case "quiz": startQuiz("lesson", st.l); break;
+    case "signs": startQuiz("signs"); break;
+    case "task": S.tasks[st.k] = !S.tasks[st.k]; save(); render(); break;
+    case "vcheck": case "mock": go("test"); break;
+    case "skills": openV("skills", st.s === "all" ? null : st.s.join(",")); break;
+  }
+}
+let openStage = null;
+
 /* ---------- icons ---------- */
 const IC = {
-  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-  learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg>',
-  quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
-  drive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3.5 10h6M14.5 10h6M12 14v7"/></svg>',
+  path:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  practice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg>',
+  quizx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+  log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3.5 10h6M14.5 10h6M12 14v7"/></svg>',
   test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8l2 2 4-4M9 14h6M9 17h4"/></svg>'
 };
 
@@ -120,29 +163,8 @@ function signSVG(sg){
   return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(sg.name)} sign">${g}</svg>`;
 }
 
-/* ---------- diagrams ---------- */
-const PP_SVG = `<svg viewBox="0 0 320 170"><rect width="320" height="170" fill="none"/>
-<rect x="0" y="112" width="320" height="10" fill="#9aa6b6"/><text x="6" y="140" font-size="11" fill="currentColor">curb</text>
-<rect x="18" y="80" width="70" height="30" rx="6" fill="#8a96a8"/><text x="53" y="99" font-size="10" text-anchor="middle" fill="#fff">car behind</text>
-<rect x="215" y="80" width="70" height="30" rx="6" fill="#8a96a8"/><text x="250" y="99" font-size="10" text-anchor="middle" fill="#fff">car ahead</text>
-<rect x="210" y="36" width="70" height="30" rx="6" fill="none" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="5 4"/><text x="245" y="30" font-size="10" text-anchor="middle" fill="#1f5fbf">1. line up, 2-3 ft out</text>
-<g transform="rotate(-40 160 70)"><rect x="128" y="56" width="70" height="30" rx="6" fill="none" stroke="#c07a00" stroke-width="2" stroke-dasharray="5 4"/></g><text x="152" y="40" font-size="10" text-anchor="middle" fill="#c07a00">2. full right, back to 45°</text>
-<rect x="105" y="81" width="70" height="30" rx="6" fill="#1e8a4c"/><text x="140" y="100" font-size="10" text-anchor="middle" fill="#fff">3. full left, in</text>
-<text x="160" y="160" font-size="11" text-anchor="middle" fill="currentColor">Finish within 12 inches of the curb, wheels straight</text></svg>`;
-const HILL_SVG = `<svg viewBox="0 0 330 120">
-<g><text x="55" y="14" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">Downhill</text>
-<rect x="20" y="24" width="70" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="92" y="20" width="6" height="70" fill="#9aa6b6"/>
-<rect x="66" y="28" width="10" height="18" rx="2" fill="#1e8a4c" transform="rotate(30 71 37)"/><text x="55" y="104" font-size="10" text-anchor="middle" fill="currentColor">toward curb</text></g>
-<g><text x="165" y="14" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">Uphill + curb</text>
-<rect x="130" y="24" width="70" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="202" y="20" width="6" height="70" fill="#9aa6b6"/>
-<rect x="176" y="28" width="10" height="18" rx="2" fill="#1e8a4c" transform="rotate(-30 181 37)"/><text x="165" y="104" font-size="10" text-anchor="middle" fill="currentColor">away from curb</text></g>
-<g><text x="275" y="14" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">Uphill, no curb</text>
-<rect x="240" y="24" width="70" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><line x1="315" y1="20" x2="315" y2="90" stroke="#9aa6b6" stroke-dasharray="4 4" stroke-width="2"/>
-<rect x="286" y="28" width="10" height="18" rx="2" fill="#1e8a4c" transform="rotate(30 291 37)"/><text x="275" y="104" font-size="10" text-anchor="middle" fill="currentColor">toward edge (right)</text></g>
-<text x="165" y="118" font-size="9" text-anchor="middle" fill="currentColor">Top view, front of car at top, right side of road on the right</text></svg>`;
-
 /* ---------- routing ---------- */
-let R = {tab:"today", view:null, arg:null};
+let R = {tab:"path", view:null, arg:null};
 const STACK = [];
 function go(tab){ STACK.length = 0; R = {tab, view:null, arg:null}; render(); window.scrollTo(0,0); }
 function openV(view, arg=null){ STACK.push({...R}); R = {tab:R.tab, view, arg}; history.pushState({v:view}, ""); render(); window.scrollTo(0,0); }
@@ -163,49 +185,47 @@ function render(){
   else if (v === "mock") h = vMock();
   else if (v === "logedit") h = vLogEdit(R.arg);
   else if (v === "allplan") h = vAllPlan();
-  else h = ({today:vToday, learn:vLearn, quiz:vQuizHome, drive:vDrive, test:vTest})[R.tab]();
+  else if (v === "library") h = vLibrary();
+  else h = ({path:vPath, practice:vPractice, log:vDrive, test:vTest})[R.tab]();
   m.innerHTML = h;
-  m.querySelectorAll(".pp").forEach(e => e.innerHTML = `<div class="diagram">${PP_SVG}</div>`);
-  m.querySelectorAll(".hill").forEach(e => e.innerHTML = `<div class="diagram">${HILL_SVG}</div>`);
   if (S.timer) tick();
 }
 
-/* ---------- Today ---------- */
-function vToday(){
-  const t = totals(), rd = readiness(), np = nextPlan();
+/* ---------- Path (home) ---------- */
+function vPath(){
   let h = "";
   if (!S.permitDate){
-    h += `<div class="card"><h2>Welcome to Road Ready</h2><p>This app takes you from no driving experience to passing the Minnesota road test: a drive-by-drive plan, short lessons, quiz practice, a practice log and a mock road test your supervisor runs from the passenger seat.</p>
+    return `<div class="card"><h2>Welcome to Road Ready</h2><p>This app takes you from no driving experience to passing the Minnesota road test, one step at a time. Just open it and tap <b>Continue</b>: it always shows the next thing to do.</p>
     <label class="f">When did you get your instruction permit?</label><input type="date" id="pd" value="${toInput(today())}">
     <label class="f">Your age group</label><select id="ag"><option value="19">19 or older (hold permit 3 months)</option><option value="18">18 (hold permit 6 months)</option></select>
     <div style="height:12px"></div><button class="btn full" data-a="setup">Start</button>
-    <p class="small mute">Not sure of the date? Use today; you can change it in Settings.</p></div>`;
-  } else {
-    const el = eligibleDate(), left = Math.ceil((el - today()) / DAY);
-    h += `<div class="card"><div class="row"><div class="grow">`;
-    if (S.testDate){ const tl = Math.ceil((S.testDate - today())/DAY);
-      h += `<div class="mute small">Road test</div><div class="big">${tl > 0 ? tl + " days" : tl === 0 ? "Today!" : "Done?"}</div><div class="small mute">${fmtDay(S.testDate)}</div>`; }
-    else if (left > 0) h += `<div class="mute small">Road test eligible in</div><div class="big">${left} days</div><div class="small mute">${fmtDay(el)}: book a slot for this date or later</div>`;
-    else h += `<div class="mute small">Road test</div><div class="big">Eligible now</div><div class="small mute">since ${fmtDate(el)}. Book at drive.mn.gov when ready.</div>`;
-    h += `</div><div class="center"><div class="big" style="color:var(--acc)">${rd.score}%</div><div class="small mute">ready</div></div></div>
-      <div style="height:10px"></div><div class="bar"><i style="width:${rd.score}%"></i></div>
-      <p class="small mute" style="margin:8px 0 0">Readiness mixes skills you rate as solid, plan drives done, hours, quiz knowledge and mock tests passed.</p></div>`;
+    <p class="small mute">Not sure of the date? Use today; you can change it in Settings (⚙).</p></div>`;
   }
-  if (S.timer) h += `<div class="card" style="border-color:var(--good)"><div class="row"><div class="grow"><b>Drive in progress</b><div class="small mute">Started ${new Date(S.timer.start).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div></div><div class="timer" id="tmr" style="font-size:28px"></div></div><div style="height:10px"></div><button class="btn good full" data-a="tab" data-v="drive">Open drive</button></div>`;
-  if (np >= 0){ const p = PLAN[np];
-    h += `<div class="card"><div class="mute small">Next drive · ${np+1} of ${PLAN.length}</div><h2 style="margin-top:2px">${esc(p.t)}</h2>
-      <div class="small mute">${esc(p.where)} · about ${p.min} min</div><ul style="margin:8px 0 12px;padding-left:20px">${p.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
-      <div class="row"><button class="btn grow" data-a="plan" data-i="${np}">Open drive plan</button><button class="btn alt" data-a="allplan">All 16</button></div></div>`;
-  } else h += `<div class="card"><h2>All 16 plan drives done</h2><p>Keep doing mock tests until you pass two in a row, then book the road test.</p><button class="btn alt" data-a="allplan">See the plan</button></div>`;
-  const dq = dueQuestions(); const n = Math.min(10, dq.due.length + dq.fresh.length);
-  h += `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Today's quiz</h2><div class="small mute">${dq.due.length} due for review · ${dq.fresh.length} new</div></div>
-    <button class="btn" data-a="startquiz" data-m="daily">${S.quizDays[toInput(Date.now())] ? "Again" : "Start"}</button></div></div>`;
-  h += `<div class="card"><h2>Your practice</h2><div class="stats"><div class="stat"><b>${hm(t.min)}</b><span>driven</span></div><div class="stat"><b>${hm(t.night)}</b><span>at night</span></div><div class="stat"><b>${t.n}</b><span>drives</span></div></div>
-    <div style="height:12px"></div><div class="small mute">Hours toward ${S.goalH} h goal</div><div class="bar"><i style="width:${Math.min(100, t.min/60/S.goalH*100)}%"></i></div>
-    <div style="height:8px"></div><div class="small mute">Skills rated solid or better: ${SKILLS.filter((_, i) => (S.skills[i]||0) >= 2).length} of ${SKILLS.length}</div><div class="bar"><i style="width:${skillScore()*100}%;background:var(--good)"></i></div>
-    <div style="height:12px"></div><button class="btn alt full" data-a="skills">Rate my skills</button></div>`;
-  const tip = TIPS[Math.floor(today()/DAY) % TIPS.length];
-  h += `<div class="card"><div class="mute small">Tip of the day</div><p style="margin:4px 0 0">${esc(tip)}</p></div>`;
+  const el = eligibleDate(), left = Math.ceil((el - today()) / DAY), rd = readiness();
+  let when;
+  if (S.testDate){ const tl = Math.ceil((S.testDate - today()) / DAY); when = tl > 0 ? `Road test in <b>${tl} days</b> (${fmtDay(S.testDate)})` : tl === 0 ? "<b>Road test today. You've got this.</b>" : `Road test was ${fmtDay(S.testDate)}`; }
+  else when = left > 0 ? `Road test allowed in <b>${left} days</b> (${fmtDay(el)})` : `You can take the road test now`;
+  h += `<div class="card status"><div class="row"><div class="grow small">${when}</div><div class="pill">${rd.score}% ready</div></div><div class="bar" style="margin-top:8px"><i style="width:${rd.score}%"></i></div></div>`;
+  if (S.timer) h += `<div class="card" style="border-color:var(--good)"><div class="row"><div class="grow"><b>Drive in progress</b><div class="small mute">Started ${new Date(S.timer.start).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div></div><div class="timer" id="tmr" style="font-size:26px"></div></div><div style="height:10px"></div><button class="btn good full" data-a="tab" data-v="log">Open drive</button></div>`;
+  const cur = currentStep();
+  if (cur){ const st = STAGES[cur.si].steps[cur.k]; const [a, b] = stepLabel(st);
+    h += `<div class="card next"><div class="small" style="opacity:.85">Up next · Stage ${cur.si + 1}: ${esc(STAGES[cur.si].title)}</div>
+      <div class="row" style="margin:10px 0 14px;align-items:flex-start"><span class="sicon big">${STEP_ICON[st.t]}</span><div><div class="t">${esc(a)}</div><div class="small" style="opacity:.85">${esc(b)}</div></div></div>
+      <button class="btn full light" data-a="step" data-si="${cur.si}" data-k="${cur.k}">${st.t === "task" ? "Mark done" : "Continue"}</button></div>`;
+  } else h += `<div class="card next"><h2>Every step done</h2><p>You're ready. Book the test, drive the area around the exam station, and stay calm.</p></div>`;
+  const openI = openStage != null ? openStage : (cur ? cur.si : -1);
+  h += `<h3 class="sec">Your path</h3><div class="stages">`;
+  STAGES.forEach((sg, si) => { const pr = stageProgress(si); const done = pr.d === pr.n, isCur = cur && cur.si === si;
+    h += `<div class="stage ${done ? "done" : ""} ${isCur ? "cur" : ""}"><button class="stagehead" data-a="stage" data-si="${si}"><span class="num ${done ? "done" : ""}">${done ? "✓" : si + 1}</span>
+      <span class="grow"><div class="t">${esc(sg.title)}</div><div class="s">${esc(sg.sub)}</div><div class="bar thin"><i style="width:${pr.d / pr.n * 100}%"></i></div></span><span class="chev">${openI === si ? "▾" : "▸"}</span></button>`;
+    if (openI === si){ h += `<div class="steps">`;
+      sg.steps.forEach((st, k) => { const dn = stepDone(st), [a, b] = stepLabel(st), here = isCur && cur.k === k;
+        h += `<button class="stepi ${dn ? "done" : ""} ${here ? "here" : ""}" data-a="step" data-si="${si}" data-k="${k}"><span class="sicon">${dn ? "✓" : STEP_ICON[st.t]}</span><span class="grow"><div>${esc(a)}</div><div class="s">${esc(b)}</div></span>${here ? `<span class="pill">next</span>` : ""}</button>`; });
+      h += `</div>`; }
+    h += `</div>`; });
+  h += `</div>`;
+  const tip = TIPS[Math.floor(today() / DAY) % TIPS.length];
+  h += `<div class="card" style="margin-top:14px"><div class="mute small">Tip of the day</div><p style="margin:4px 0 0">${esc(tip)}</p></div>`;
   return h;
 }
 function vAllPlan(){
@@ -226,26 +246,37 @@ function vPlanItem(i){
   return h;
 }
 
-/* ---------- Learn ---------- */
-function vLearn(){
-  let h = `<div class="card"><h2>Lessons</h2><p class="small mute" style="margin:0">Read the lesson for your next drive the night before. Each ends with in-car drills to check off.</p></div><div class="list">`;
-  LESSONS.forEach(l => { const lp = lessonProgress(l); const all = lp.read && lp.drill === lp.of;
-    h += `<button class="item" data-a="lesson" data-id="${l.id}"><span class="num ${all ? "done" : ""}">${all ? "✓" : l.n}</span><span class="grow"><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub)}</div>
-      ${lp.read || lp.drill ? `<div class="s">${lp.read ? "Read" : "Not read"} · drills ${lp.drill}/${lp.of}</div>` : ""}</span><span class="chev">›</span></button>`; });
-  h += `</div><div style="height:14px"></div><div class="list">
-    <button class="item" data-a="rules"><span class="num">#</span><span><div class="t">Minnesota numbers cheat sheet</div><div class="s">Speeds, distances, limits in one place</div></span><span class="chev">›</span></button>
-    <button class="item" data-a="signs"><span class="num">⬥</span><span><div class="t">Road signs</div><div class="s">Shapes, colors and 22 common signs</div></span><span class="chev">›</span></button>
-    <button class="item" data-a="allplan"><span class="num">▶</span><span><div class="t">16-drive plan</div><div class="s">${planDone()} of ${PLAN.length} done</div></span><span class="chev">›</span></button></div>`;
-  return h;
+/* ---------- Practice ---------- */
+function vPractice(){
+  const dq = dueQuestions(); const qs = Object.values(S.q);
+  const known = qs.filter(x => x.box >= 2).length, missed = QUIZ.filter((_, i) => S.q[i] && S.q[i].lastWrong).length;
+  let h = `<div class="card"><h2>Daily review</h2><p class="small mute" style="margin-top:0">10 questions a day. Ones you miss come back until they stick.</p><div class="stats"><div class="stat"><b>${known}</b><span>known</span></div><div class="stat"><b>${dq.due.length}</b><span>due today</span></div><div class="stat"><b>${QUIZ.length - qs.length}</b><span>not seen</span></div></div>
+    <div style="height:12px"></div><button class="btn full" data-a="startquiz" data-m="daily">Start daily 10</button></div>
+    <h3 class="sec">Look things up</h3><div class="list">
+    <button class="item" data-a="signs"><span class="num">⬥</span><span><div class="t">Road signs</div><div class="s">Colors, shapes and 22 signs, with a quiz</div></span><span class="chev">›</span></button>
+    <button class="item" data-a="rules"><span class="num">#</span><span><div class="t">Minnesota numbers</div><div class="s">Speeds, distances, limits on one page</div></span><span class="chev">›</span></button>
+    <button class="item" data-a="library"><span class="num">📖</span><span><div class="t">All lessons</div><div class="s">${LESSONS.length} lessons with pictures</div></span><span class="chev">›</span></button></div>
+    <h3 class="sec">More quizzes</h3><div class="list">
+    <button class="item" data-a="startquiz" data-m="exam"><span class="num">20</span><span><div class="t">Mixed exam</div><div class="s">20 random questions</div></span><span class="chev">›</span></button>
+    ${missed ? `<button class="item" data-a="startquiz" data-m="missed"><span class="num">!</span><span><div class="t">Fix missed questions</div><div class="s">${missed} to review</div></span><span class="chev">›</span></button>` : ""}</div>
+    <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Quiz by topic</h3><div class="chips">`;
+  LESSONS.forEach(l => { if (QUIZ.some(q => q[0] === l.id)) h += `<button class="chip" data-a="startquiz" data-m="lesson" data-id="${l.id}">${esc(l.title)}${S.lq[l.id] != null ? " · " + S.lq[l.id] + "%" : ""}</button>`; });
+  return h + `</div></div>`;
+}
+function vLibrary(){
+  let h = `<button class="back" data-a="back">‹ Back</button><div class="card"><h2>All lessons</h2><p class="small mute" style="margin:0">The path opens each lesson when you need it. This list is for looking something up.</p></div><div class="list">`;
+  LESSONS.forEach(l => { const lp = lessonProgress(l);
+    h += `<button class="item" data-a="lesson" data-id="${l.id}"><span class="num ${lp.read ? "done" : ""}">${lp.read ? "✓" : l.n}</span><span class="grow"><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub)}</div></span><span class="chev">›</span></button>`; });
+  return h + `</div>`;
 }
 let lessonCard = 0;
 function vLesson(id){
   const l = lessonById(id); const st = S.lessons[id] || {drill:[]}; const c = l.cards[lessonCard] || l.cards[0];
   let h = `<button class="back" data-a="back">‹ Back</button><div class="card lesson"><div class="mute small">Lesson ${l.n} · ${esc(l.where)}</div><h2>${esc(l.title)}</h2>
     <div class="dots">${l.cards.map((_, i) => `<i class="${i === lessonCard ? "on" : ""}"></i>`).join("")}</div>
-    <h3>${esc(c.h)}</h3>${c.b}
+    <h3>${esc(c.h)}</h3>${c.img ? DG.get(c.img) : ""}${c.b}
     <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="lc" data-d="-1" ${lessonCard === 0 ? "disabled" : ""}>‹ Prev</button><span class="grow center small mute">${lessonCard+1} / ${l.cards.length}</span>
-    ${lessonCard < l.cards.length - 1 ? `<button class="btn" data-a="lc" data-d="1">Next ›</button>` : `<button class="btn good" data-a="lessonread" data-id="${id}">${st.read ? "Read ✓" : "Finish"}</button>`}</div></div>
+    ${lessonCard < l.cards.length - 1 ? `<button class="btn" data-a="lc" data-d="1">Next ›</button>` : `<button class="btn good" data-a="lessonread" data-id="${id}">Finish ✓</button>`}</div></div>
     <div class="card"><h2>In-car drills</h2><p class="small mute">Check off each one when you've done it well with your supervisor.</p>`;
   l.drill.forEach((d, i) => { h += `<div class="check ${st.drill && st.drill[i] ? "on" : ""}" data-a="drill" data-id="${id}" data-i="${i}"><span class="box">${st.drill && st.drill[i] ? "✓" : ""}</span><span class="lbl">${esc(d)}</span></div>`; });
   const qn = QUIZ.filter(q => q[0] === id).length;
@@ -266,19 +297,6 @@ function vSignsRef(){
 
 /* ---------- Quiz ---------- */
 let quiz = null;
-function vQuizHome(){
-  const dq = dueQuestions(); const qs = Object.values(S.q);
-  const known = qs.filter(x => x.box >= 2).length, missed = QUIZ.filter((_, i) => S.q[i] && S.q[i].lastWrong).length;
-  let h = `<div class="card"><h2>Practice questions</h2><div class="stats"><div class="stat"><b>${known}</b><span>known</span></div><div class="stat"><b>${dq.due.length}</b><span>due</span></div><div class="stat"><b>${QUIZ.length - qs.length}</b><span>not seen</span></div></div>
-    <div style="height:12px"></div><button class="btn full" data-a="startquiz" data-m="daily">Daily 10 (review + new)</button></div>
-    <div class="list">
-    <button class="item" data-a="startquiz" data-m="signs"><span class="num">⬥</span><span><div class="t">Road sign quiz</div><div class="s">Name the sign from its picture</div></span><span class="chev">›</span></button>
-    <button class="item" data-a="startquiz" data-m="missed" ${missed ? "" : "disabled"}><span class="num">!</span><span><div class="t">Missed questions</div><div class="s">${missed} to fix</div></span><span class="chev">›</span></button>
-    <button class="item" data-a="startquiz" data-m="exam"><span class="num">20</span><span><div class="t">Mixed exam</div><div class="s">20 random questions, score at the end</div></span><span class="chev">›</span></button></div>
-    <div style="height:14px"></div><div class="card"><h3 style="margin-top:0">By lesson</h3><div class="chips">`;
-  LESSONS.forEach(l => { if (QUIZ.some(q => q[0] === l.id)) h += `<button class="chip" data-a="startquiz" data-m="lesson" data-id="${l.id}">${l.n}. ${esc(l.title)}</button>`; });
-  return h + `</div></div>`;
-}
 function startQuiz(mode, id){
   let items = [];
   if (mode === "daily"){ const dq = dueQuestions(); items = shuffle(dq.due).slice(0, 10); if (items.length < 10) items = items.concat(dq.fresh.slice(0, 10 - items.length)); if (items.length < 5) items = items.concat(shuffle(QUIZ.map((_, i) => i).filter(i => !items.includes(i))).slice(0, 10 - items.length)); items = items.map(i => ({t:"q", i})); }
@@ -289,14 +307,17 @@ function startQuiz(mode, id){
   if (!items.length){ toast("Nothing to review here yet."); return; }
   items = items.map(it => { if (it.t === "q"){ const q = QUIZ[it.i]; const order = shuffle(q[2].map((_, k) => k)); return {...it, order}; }
     const others = shuffle(SIGNS.map((_, k) => k).filter(k => k !== it.i)).slice(0, 3); return {...it, order:shuffle([it.i, ...others])}; });
-  quiz = {mode, items, pos:0, right:0, answered:null};
+  quiz = {mode, id, items, pos:0, right:0, answered:null};
   openV("quiz");
 }
 function vQuiz(){
-  if (!quiz) return vQuizHome();
+  if (!quiz) return vPractice();
   if (quiz.pos >= quiz.items.length){
     const pct = Math.round(quiz.right / quiz.items.length * 100);
-    return `<div class="card center"><h2>Done</h2><div class="big">${quiz.right} / ${quiz.items.length}</div><p class="mute">${pct >= 90 ? "Excellent." : pct >= 70 ? "Good. Missed ones come back for review." : "Keep going: missed questions come back until they stick."}</p>
+    if (!quiz.saved){ quiz.saved = true; const key = quiz.mode === "lesson" ? quiz.id : quiz.mode === "signs" ? "signs" : null;
+      if (key){ S.lq[key] = Math.max(S.lq[key] || 0, pct); save(); } }
+    const passTxt = (quiz.mode === "lesson" || quiz.mode === "signs") ? (pct >= 80 ? "<p><b style='color:var(--good)'>Step complete: 80% or more.</b></p>" : "<p><b>You need 80% to complete this step. Try again: the questions are reshuffled.</b></p>") : "";
+    return `<div class="card center"><h2>Done</h2><div class="big">${quiz.right} / ${quiz.items.length}</div>${passTxt}<p class="mute">${pct >= 90 ? "Excellent." : pct >= 70 ? "Good. Missed ones come back for review." : "Keep going: missed questions come back until they stick."}</p>
       <button class="btn full" data-a="quizend">Finish</button></div>`;
   }
   const it = quiz.items[quiz.pos]; const a = quiz.answered;
@@ -368,9 +389,10 @@ function vLogEdit(id){
     ${isNew ? "" : `<div style="height:8px"></div><button class="btn ghost full sm" data-a="logdel" data-id="${d.id}">Delete this drive</button>`}</div>`;
 }
 function vSkills(){
-  let h = `<button class="back" data-a="back">‹ Back</button><div class="card"><h2>My skills</h2><p class="small mute">Rate each honestly after drives, ideally with your supervisor. "Test-ready" means you do it right every time without thinking. Book the road test when everything is Solid or better.</p></div>`;
+  const only = R.arg ? String(R.arg).split(",").map(Number) : null;
+  let h = `<button class="back" data-a="back">‹ Back</button><div class="card"><h2>${only ? "Rate these skills" : "My skills"}</h2><p class="small mute">Rate each honestly after drives, ideally with your supervisor. "Test-ready" means you do it right every time without thinking. Book the road test when everything is Solid or better.</p></div>`;
   let cur = "";
-  SKILLS.forEach(([lid, name], i) => { if (lid !== cur){ if (cur) h += `</div>`; cur = lid; h += `<div class="card"><h3 style="margin-top:0">${esc(lessonById(lid).title)}</h3>`; }
+  SKILLS.forEach(([lid, name], i) => { if (only && !only.includes(i)) return; if (lid !== cur){ if (cur) h += `</div>`; cur = lid; h += `<div class="card"><h3 style="margin-top:0">${esc(lessonById(lid).title)}</h3>`; }
     const lv = S.skills[i] || 0;
     h += `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div>${esc(name)}</div><div class="lvl">${SKILL_LEVELS.map((L, k) => `<button class="l${k} ${lv === k ? "on" : ""}" data-a="skill" data-i="${i}" data-k="${k}">${L}</button>`).join("")}</div></div>`; });
   return h + `</div>`;
@@ -443,7 +465,7 @@ function exportBackup(){
 function importBackup(file){
   const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); const st = j.app === "road-ready" ? j.state : (j.v ? j : null);
     if (!st || typeof st !== "object") throw 0; if (!confirm("Replace current progress with this backup?")) return;
-    S = normalize(st); save(); toast("Restored"); go("today"); } catch(e){ toast("That file isn't a Road Ready backup."); } }; r.readAsText(file);
+    S = normalize(st); save(); toast("Restored"); go("path"); } catch(e){ toast("That file isn't a Road Ready backup."); } }; r.readAsText(file);
 }
 
 /* ---------- actions ---------- */
@@ -457,13 +479,16 @@ document.addEventListener("click", e => {
     case "settings": openV("settings"); break;
     case "allplan": openV("allplan"); break;
     case "plan": openV("plan", d.i); break;
-    case "plandone": S.plan[d.i] = Date.now(); save(); toast("Nice work. Drive " + (+d.i + 1) + " done."); render(); break;
+    case "plandone": S.plan[d.i] = Date.now(); save(); toast("Nice work. Drive " + (+d.i + 1) + " done."); back(); break;
     case "planundo": delete S.plan[d.i]; save(); render(); break;
     case "lesson": lessonCard = 0; openV("lesson", d.id); break;
     case "lc": lessonCard += +d.d; render(); window.scrollTo(0,0); break;
-    case "lessonread": { const st = S.lessons[d.id] || (S.lessons[d.id] = {drill:[]}); st.read = true; save(); toast("Lesson read"); render(); break; }
+    case "lessonread": { const st = S.lessons[d.id] || (S.lessons[d.id] = {drill:[]}); const was = st.read; st.read = true; save(); toast(was ? "Lesson finished" : "Lesson done. Next step unlocked."); back(); break; }
     case "drill": { const st = S.lessons[d.id] || (S.lessons[d.id] = {drill:[]}); st.drill = st.drill || []; st.drill[d.i] = !st.drill[d.i]; save(); render(); break; }
     case "rules": openV("rules"); break;
+    case "library": openV("library"); break;
+    case "step": doStep(STAGES[+d.si].steps[+d.k]); break;
+    case "stage": { const cur = currentStep(); const openI = openStage != null ? openStage : (cur ? cur.si : -1); openStage = openI === +d.si ? -1 : +d.si; render(); break; }
     case "signs": openV("signs"); break;
     case "signinfo": { const s = SIGNS[d.i]; const box = $("#signinfo"); box.style.display = "block"; box.innerHTML = `<b>${esc(s.name)}.</b> ${esc(s.note)}`; box.scrollIntoView({behavior:"smooth", block:"nearest"}); break; }
     case "skills": openV("skills"); break;
@@ -472,11 +497,11 @@ document.addEventListener("click", e => {
     case "ans": answer(+d.k); break;
     case "qnext": quiz.pos++; quiz.answered = null; render(); window.scrollTo(0,0); break;
     case "quizend": quiz = null; back(); break;
-    case "timerstart": S.timer = {start:Date.now(), plan:d.plan != null ? +d.plan : null, night:isNightNow()}; save(); if (STACK.length){ STACK.length = 0; } go("drive"); break;
+    case "timerstart": S.timer = {start:Date.now(), plan:d.plan != null ? +d.plan : null, night:isNightNow()}; save(); if (STACK.length){ STACK.length = 0; } go("log"); break;
     case "timercancel": if (confirm("Cancel this drive without saving?")){ S.timer = null; save(); render(); } break;
     case "timerstop": { const t = S.timer; const min = Math.max(1, Math.round((Date.now() - t.start) / 60000));
       const drv = {id:"d" + Date.now(), start:t.start, min, night:t.night, cond:[], sup:S.lastSup || "", notes:"", plan:t.plan};
-      S.drives.push(drv); S.timer = null; save(); STACK.length = 0; R = {tab:"drive", view:null}; openV("logedit", drv.id); toast("Saved " + hm(min) + ". Add details below."); break; }
+      S.drives.push(drv); S.timer = null; save(); STACK.length = 0; R = {tab:"log", view:null}; openV("logedit", drv.id); toast("Saved " + hm(min) + ". Add details below."); break; }
     case "logadd": openV("logedit", null); break;
     case "logedit": openV("logedit", d.id); break;
     case "togglenight": el.classList.toggle("on"); el.querySelector(".box").textContent = el.classList.contains("on") ? "✓" : ""; break;
@@ -488,7 +513,7 @@ document.addEventListener("click", e => {
       drv.sup = $("#ls").value.trim(); drv.notes = $("#lno").value.trim(); if (drv.sup) S.lastSup = drv.sup;
       S.drives.sort((a, b) => a.start - b.start); save(); toast("Drive saved");
       if (drv.plan != null && !S.plan[drv.plan]){ S.plan[drv.plan] = Date.now(); save(); toast("Saved. Plan drive " + (drv.plan + 1) + " marked done."); }
-      R = {tab:"drive", view:"skills", arg:null}; render(); window.scrollTo(0,0); break; }
+      if (STACK.length) back(); else { R.view = null; render(); } break; }
     case "logdel": if (confirm("Delete this drive?")){ S.drives = S.drives.filter(x => x.id !== d.id); save(); back(); } break;
     case "mockstart": startMock(); break;
     case "mocknext": if (mock.pos + 1 < mock.route.length) mock.pos++; else mock.done = true; render(); window.scrollTo(0,0); break;
@@ -507,8 +532,8 @@ document.addEventListener("click", e => {
     case "import": $("#file").click(); break;
     case "snapshots": (async () => { const ks = (await idb.keys()).filter(k => String(k).startsWith("snap-")).sort().reverse();
       $("#snaps").innerHTML = ks.length ? `<div class="list" style="margin-top:10px">${ks.map(k => `<button class="item" data-a="snap" data-k="${k}"><span class="t">${k.slice(5)}</span><span class="chev">Restore</span></button>`).join("")}</div>` : `<p class="small mute">No snapshots yet.</p>`; })(); break;
-    case "snap": (async () => { const js = await idb.get(d.k); if (js && confirm("Restore progress from " + d.k.slice(5) + "?")){ S = normalize(JSON.parse(js)); save(); toast("Restored"); go("today"); } })(); break;
-    case "reset": if (confirm("Erase ALL progress on this phone? Download a backup first if unsure.")){ S = blank(); save(); go("today"); } break;
+    case "snap": (async () => { const js = await idb.get(d.k); if (js && confirm("Restore progress from " + d.k.slice(5) + "?")){ S = normalize(JSON.parse(js)); save(); toast("Restored"); go("path"); } })(); break;
+    case "reset": if (confirm("Erase ALL progress on this phone? Download a backup first if unsure.")){ S = blank(); save(); go("path"); } break;
   }
 });
 document.addEventListener("change", e => { if (e.target.id === "file" && e.target.files[0]) importBackup(e.target.files[0]); });
@@ -516,7 +541,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S.
 
 /* ---------- boot ---------- */
 function boot(){
-  $("nav.tabs").innerHTML = [["today","Today"],["learn","Learn"],["quiz","Quiz"],["drive","Drive"],["test","Test"]].map(([t, l]) => `<button data-a="tab" data-v="${t}" data-t="${t}">${IC[t]}${l}</button>`).join("");
+  $("nav.tabs").innerHTML = [["path","Path"],["practice","Practice"],["log","Drive log"],["test","Road test"]].map(([t, l]) => `<button data-a="tab" data-v="${t}" data-t="${t}">${IC[t]}${l}</button>`).join("");
   render(); bootStorage();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
