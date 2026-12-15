@@ -640,3 +640,110 @@ const STAGES = [
 STAGES[0].steps.splice(STAGES[0].steps.findIndex(s => s.t === "quiz" && s.l === "cockpit") + 1, 0, {t:"read", l:"gears"}, {t:"gears"}, {t:"quiz", l:"gears"});
 SKILLS.push(["gears", "Shifting gears safely"]);
 STAGES[1].steps.find(s => s.t === "skills").s.push(SKILLS.length - 1);
+
+/* ---------- Gaps round (Dec 15): car care, police stops + insurance + after you pass, nerves, supervisor guide ---------- */
+(function(){
+  const care = {
+    id: "care", title: "Car care and warning lights", sub: "Dashboard lights, walk-around, tires, getting gas",
+    where: "Parked car and a gas station",
+    cards: [
+      { h: "Dashboard warning lights", img: "warnlights", b: `<p>Lights on the dashboard use traffic-light colors:</p>
+<ul><li><b>Red: stop soon.</b> Pull over safely and turn off the engine for brake, oil pressure, engine temperature and charging (battery) warnings. Don't keep driving.</li>
+<li><b>Yellow or orange: check soon.</b> Check engine, tire pressure, ABS, traction control. A <b>flashing</b> check-engine light is serious: slow down and get it checked right away.</li>
+<li><b>Green or blue: information.</b> Turn signals, headlights, high beams (blue), cruise control.</li></ul>
+<p>All lights flash on for a second when you start the car. That's a bulb test, and normal.</p>` },
+      { h: "Walk-around before you drive", b: `<p>Thirty seconds, every time, and always before your road test:</p>
+<ul class="chk"><li>Tires look evenly inflated, nothing flat</li><li>Nothing under or behind the car (kids, bikes, pets)</li><li>Windows, mirrors and lights clear of snow, ice and dirt</li><li>No fresh puddles of fluid under the engine</li><li>Inside: enough fuel, no warning lights after start-up</li></ul>` },
+      { h: "Tires", b: `<ul>
+<li>The right pressure is on a sticker inside the <b>driver's door frame</b>, not the number on the tire.</li>
+<li>Check monthly, when the tires are cold. Gas stations have air pumps.</li>
+<li>Cold weather lowers pressure about 1 psi for every 10°F drop, so the tire light often comes on during the first Minnesota cold snap.</li>
+<li><b>Penny test</b> for tread: put a penny upside down in the groove. If you can see all of Lincoln's head, the tires are worn out.</li>
+<li>Winter tires grip far better on snow and ice. Many Minnesotans use them.</li>
+</ul>` },
+      { h: "Getting gas", img: "fuelgauge", b: `<ol>
+<li>The small arrow next to the fuel pump icon on the gauge shows which side the fuel door is on.</li>
+<li>Pull up with that side next to the pump. Park, <b>engine off</b>. No smoking.</li>
+<li>Pay at the pump with a card, or inside.</li>
+<li>Choose <b>regular (87)</b> unless the car's manual says otherwise. Blends with ethanol (E10, E15) are normal in Minnesota. Never use <b>diesel</b> in a gas car; its nozzle is often green and larger.</li>
+<li>Fill until the nozzle clicks off. Don't keep topping off.</li>
+<li>Replace the cap until it clicks, close the fuel door.</li>
+</ol>
+<p>In winter, keep the tank at least half full.</p>` },
+      { h: "Minnesota winter car care", b: `<ul>
+<li>Use <b>winter washer fluid</b> rated to −20°F or colder. Summer fluid freezes on the glass.</li>
+<li>Batteries weaken in the cold. If the engine cranks slowly, get the battery tested.</li>
+<li>Many Minnesota cars have an <b>engine block heater</b> with a cord in the front grille. Plugging it in on very cold nights helps the car start.</li>
+<li>Keep a scraper and brush in the car from October to April.</li>
+</ul>` }
+    ],
+    drill: ["Find the tire pressure sticker in the door frame", "Name each light that flashes on at start-up", "Do a 30-second walk-around before every drive", "Fill up gas once with your supervisor watching", "Find the fuel door side from the gauge arrow"]
+  };
+  const after = {
+    id: "after", title: "Police stops, insurance and after you pass", sub: "What to do if you're pulled over, and your first months",
+    where: "Study at home",
+    cards: [
+      { h: "If police signal you to pull over", img: "pullover", b: `<ol>
+<li>Turn on your right signal, slow down, and pull to the right side of the road where it's safe. Stop fully.</li>
+<li>Put the car in Park, set the parking brake, turn off the engine and the radio. Lower your window.</li>
+<li>At night, turn on the inside light.</li>
+<li><b>Stay in the car</b> with your hands on the steering wheel. Passengers keep hands visible too.</li>
+<li>Before reaching for anything, tell the officer what you are reaching for and where it is ("My permit is in my wallet in my back pocket").</li>
+<li>Show your <b>permit or license</b>, the car's <b>proof of insurance</b> and registration if asked. If you have a firearm with a permit, tell the officer right away.</li>
+<li>Stay calm and polite. If you disagree with a ticket, the place to argue is court, not the roadside.</li>
+</ol>` },
+      { h: "Insurance in Minnesota", b: `<p>Every car on Minnesota roads must be insured. Minnesota is a <b>no-fault</b> state: your own policy pays your medical costs after a crash, whoever caused it. Required minimums (as of 2026):</p>
+<ul><li>Personal injury protection (PIP): $40,000 ($20,000 medical, $20,000 other losses)</li><li>Liability: $30,000 per person and $60,000 per crash for injuries; $10,000 for property damage</li><li>Uninsured and underinsured motorist: $25,000 per person, $50,000 per crash</li></ul>
+<p>Most experts recommend much more than the minimum. As a permit driver you're usually covered by the car owner's policy, but the owner should confirm. Proof of insurance on your phone is accepted in Minnesota.</p>` },
+      { h: "After you pass", b: `<ul>
+<li>You leave the exam station with a <b>paper temporary license</b>. The card comes by mail.</li>
+<li>Before driving alone: get your <b>own insurance</b> or be added to the policy of the car you'll drive.</li>
+<li>A standard license is enough to drive. A REAL ID or Enhanced license matters only for flying or crossing borders; you can choose that later.</li>
+<li>If you buy a car, you'll need to transfer the title and registration at a Minnesota deputy registrar office, and insure it before you drive it home.</li>
+</ul>` },
+      { h: "Your first months alone", b: `<ul>
+<li>Crash risk is highest in the first months of driving alone. Keep doing what you practiced: full stops, head checks, 3-second space.</li>
+<li>Drive new routes for the first time with a passenger who knows them, or in daylight first.</li>
+<li>Your first real snowstorm: if you can, wait it out, or drive it first with an experienced driver.</li>
+<li>Phone in the glovebox or on silent in a mount. Set navigation before you start.</li>
+<li>Keep logging drives here if you like: the skills you rate don't stop mattering after the test.</li>
+</ul>` }
+    ],
+    drill: ["Know where the car's insurance card and registration are", "Say the pull-over steps out loud once", "Ask the car owner to confirm you're covered as a permit driver", "Save the DVS phone number: 651-284-1234"]
+  };
+  const nerves = { h: "Nervous? That's normal", b: `<ul>
+<li>Almost every new adult driver is nervous. Nerves shrink with <b>short, frequent drives</b>, not long rare ones.</li>
+<li>Start in places that feel boring: empty lots, quiet streets, Sunday mornings. Move on only when that feels easy.</li>
+<li>Before you start: one slow breath in for 4 counts, out for 6. Shoulders down, light grip on the wheel.</li>
+<li>Say out loud what you see and plan ("Stop sign ahead, slowing, checking left"). Talking keeps your mind on the task.</li>
+<li>If you feel overwhelmed, it's always OK to pull over safely and switch drivers. That's good judgment, not failure.</li>
+</ul>` };
+  LESSONS.find(l => l.id === "start").cards.splice(3, 0, nerves);
+  LESSONS.splice(LESSONS.findIndex(l => l.id === "emerg") + 1, 0, care);
+  LESSONS.splice(LESSONS.findIndex(l => l.id === "testday") + 1, 0, after);
+  LESSONS.forEach((l, i) => l.n = i);
+
+  QUIZ.push(
+    ["care","A RED warning light comes on while driving (for example oil pressure or engine temperature). You should:",["Ignore it until your next oil change","Pull over safely and turn off the engine","Speed up to get home","Turn the radio off"],1,"Red means stop soon. Driving on can destroy the engine or brakes."],
+    ["care","The check-engine light is FLASHING. This means:",["Nothing serious","A serious problem: slow down and get it checked right away","Your gas cap is loose","Time for a car wash"],1,"Solid = check soon. Flashing = serious, often a misfire that can damage the car."],
+    ["care","Where do you find the correct tire pressure for your car?",["On the tire sidewall","On a sticker inside the driver's door frame","On the gas cap","On the windshield"],1,"The number on the tire is the maximum, not the right pressure."],
+    ["care","How do you know which side the fuel door is on?",["Open both doors","The small arrow next to the fuel icon on the gauge","It's always on the left","It's always on the right"],1,"The arrow points to the fuel door side."],
+    ["care","Washer fluid in a Minnesota winter should be:",["Plain water","Winter fluid rated to −20°F or colder","Any summer fluid","Not used"],1,"Water and summer fluid freeze on the glass."],
+    ["care","Penny test: you can see all of Lincoln's head in the tire groove. This means:",["Tires are new","Tread is worn out: replace the tires","Pressure is too high","Nothing"],1,"Worn tread can't clear water or grip snow."],
+    ["after","Police signal you to pull over. What should you do?",["Get out and walk to the police car","Pull over safely to the right, stop, stay inside with hands on the wheel","Keep driving to a parking lot miles away","Search the glovebox right away"],1,"Stay in the car, hands visible, and tell the officer before reaching for anything."],
+    ["after","Minnesota is a no-fault insurance state. This means:",["No one is ever at fault","Your own policy pays your medical costs after a crash, whoever caused it","Insurance is optional","Only the other driver's insurance pays"],1,"Personal injury protection (PIP) on your own policy pays first."],
+    ["after","Is car insurance required in Minnesota?",["No, only recommended","Yes, every vehicle on the road must be insured","Only for new drivers","Only on highways"],1,"Driving an uninsured car is illegal."],
+    ["after","After you pass the road test you leave with:",["Nothing until the card arrives","A paper temporary license; the card comes by mail","Only a receipt","Your permit stamped"],1,"Carry the temporary license until the card arrives."]
+  );
+  STAGES[6].steps.push({t:"read", l:"care"}, {t:"quiz", l:"care"});
+  STAGES[7].steps.splice(1, 0, {t:"read", l:"after"});
+  STAGES[0].steps.splice(STAGES[0].steps.findIndex(s => s.t === "task" && s.k === "sup") + 1, 0, {t:"guide"});
+  MOCK_ROUTE.splice(MOCK_ROUTE.length - 1, 0, "When it is safe, pull over to the right and stop as if for a police car. Then continue.", "Take the next right, then the next left.");
+})();
+
+const SUP_GUIDE = [
+  ["Before the drive", ["Carry your license; the learner carries the permit. Make sure the car's insurance covers a permit driver.", "Plan the route and the goal first (the app's plan drive). Pick quiet times for new skills.", "You must be alert and sober, and off your phone. You are the learner's second pair of eyes.", "Know where the parking brake and hazard button are, and how to switch off the engine."]],
+  ["Giving directions", ["Give directions early and in the same order every time: where, then what. \"At the next stop sign, turn right.\"", "Keep it short while the car is moving. Explain after you stop.", "Save a sharp \"STOP\" for real danger only, so it works when you need it.", "Ask for commentary: have the learner say what they see and plan."]],
+  ["Staying calm", ["Your calm becomes their calm. Speak slowly, no sudden gasps or grabbing.", "If something goes wrong, help them stop safely first, talk later.", "Praise specific things: \"Great full stop, good head check.\""]],
+  ["After the drive (2 minutes)", ["One thing that went well, one thing to work on.", "Rate the practiced skills together in the app, and log the drive.", "For mock tests, score honestly. A soft examiner now means a real fail later."]]
+];

@@ -77,7 +77,7 @@ function dueQuestions(){ const now = Date.now(); const due = [], fresh = [];
 
 
 /* ---------- the path ---------- */
-const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝", watch:"▶", scen:"🧭", hazard:"⚠️", gears:"⚙️"};
+const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝", watch:"▶", scen:"🧭", hazard:"⚠️", gears:"⚙️", guide:"🤝"};
 function stepDone(st){
   switch (st.t){
     case "read": return !!(S.lessons[st.l] && S.lessons[st.l].read);
@@ -87,6 +87,7 @@ function stepDone(st){
     case "task": return !!S.tasks[st.k];
     case "watch": return !!S.watched[st.m];
     case "gears": return (S.lq.gearsdrill || 0) >= 80;
+    case "guide": return !!S.tasks.guide;
     case "scen": return (S.scen.best || 0) >= 80;
     case "hazard": { const z = hazardAvg(); return z.n >= 6 && z.avg >= 3; }
     case "vcheck": return MOCK_START.every((_, i) => S.vcheck[i]);
@@ -102,6 +103,7 @@ function stepLabel(st){
     case "signs": return ["Road sign quiz", "Score 80% or more" + (S.lq.signs != null ? " · best " + S.lq.signs + "%" : "")];
     case "task": return [st.text, "Tick it when done"];
     case "watch": { const mv = SC.MANEUVERS.find(x => x.id === st.m); return ["Watch: " + mv.title, "Animated walkthrough · about " + Math.round(mv.dur / 5) * 5 + " sec"]; }
+    case "guide": return ["Show your supervisor their guide", "2-minute read for whoever rides with you"];
     case "gears": return ["Gear trainer: pick the right gear", "Score 80% or more" + (S.lq.gearsdrill != null ? " · best " + S.lq.gearsdrill + "%" : "")];
     case "scen": return ["What would you do? scenarios", "Score 80% or more" + (S.scen.best != null ? " · best " + S.scen.best + "%" : "")];
     case "hazard": { const z = hazardAvg(); return ["Hazard perception clips", "6+ clips, average 3/5 or better" + (z.n ? ` · now ${z.avg.toFixed(1)} on ${z.n}` : "")]; }
@@ -123,6 +125,7 @@ function doStep(st){
     case "watch": openV("maneuver", st.m); break;
     case "scen": startScen(); break;
     case "gears": startGears(); break;
+    case "guide": openV("guide"); break;
     case "hazard": openV("hazards"); break;
     case "vcheck": case "mock": go("test"); break;
     case "skills": openV("skills", st.s === "all" ? null : st.s.join(",")); break;
@@ -205,6 +208,7 @@ function render(){
   else if (v === "hazard") h = vHazard(R.arg);
   else if (v === "scen") h = vScen();
   else if (v === "geardrill") h = vGears();
+  else if (v === "guide") h = vGuide();
   else h = ({path:vPath, practice:vPractice, log:vDrive, test:vTest})[R.tab]();
   if (ANIM){ ANIM.stop(); ANIM = null; }
   m.innerHTML = h;
@@ -268,6 +272,15 @@ function vHazard(id){
   return `<button class="back" data-a="back">‹ Back</button><div class="card"><div class="mute small">Hazard clip ${i + 1} of ${SC.HAZARDS.length}${S.haz[id] != null ? " · best " + S.haz[id] + "/5" : ""}</div>
     <div id="stage" class="hzstage"></div><div id="hzout"></div>
     <button class="btn full" id="hzgo">▶ Start clip</button><button class="btn bad full hzbtn" id="hztap" style="display:none">⚠ Hazard!</button></div>`;
+}
+
+/* ---------- supervisor guide ---------- */
+function vGuide(){
+  if (!S.tasks.guide){ S.tasks.guide = Date.now(); save(); }
+  return `<button class="back" data-a="back">‹ Back</button><div class="card"><div class="mute small">Hand the phone to your supervisor</div><h2>For your supervisor</h2>
+    <p class="small">Thank you for riding along. In Minnesota a permit driver must have a licensed driver age 18 or older in the front passenger seat. Here is how to make each drive safe and useful.</p></div>
+    ${SUP_GUIDE.map(([h, items]) => `<div class="card"><h3 style="margin-top:0">${esc(h)}</h3><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+    <div class="card"><h3 style="margin-top:0">In this app</h3><ul><li><b>Drive log:</b> tap Start timer when you set off.</li><li><b>Road test tab:</b> the mock test reads instructions out loud; you tap faults.</li><li><b>Path:</b> each drive has goals. Stick to them.</li></ul></div>`;
 }
 
 /* ---------- gear trainer ---------- */
@@ -530,7 +543,8 @@ let mock = null;
 function vTest(){
   const ms = S.mocks; const last2 = lastMocks(2); const passes = last2.length === 2 && last2.every(m => m.pass);
   let h = `<div class="card"><h2>Mock road test</h2><p class="small mute">Your supervisor runs this from the passenger seat: reads each instruction, then taps faults like an examiner. Do it on real streets, ideally near the exam station.</p>
-    <button class="btn full" data-a="mockstart">Start mock test</button>
+    <div class="row"><label class="row small grow" style="gap:8px"><input type="checkbox" id="voice" style="width:auto" ${S.voice !== false ? "checked" : ""} onchange="S.voice=this.checked;save()"> Read instructions out loud</label></div><div style="height:8px"></div>
+    <button class="btn full" data-a="mockstart">Start mock test</button><div style="height:8px"></div><button class="btn ghost full sm" data-a="guide">Guide for your supervisor</button>
     ${ms.length ? `<div style="height:12px"></div><div class="small mute">Last results: ${ms.slice(-5).map(m => `<span class="pill ${m.pass ? "good" : "bad"}">${m.pass ? "Pass" : "Fail"} · ${m.minor}</span>`).join(" ")}</div>` : ""}
     ${passes ? `<p class="small" style="color:var(--good);margin-bottom:0"><b>Two passes in a row. You're ready to book.</b></p>` : ""}</div>`;
   h += `<div class="card"><h2>Vehicle control check</h2><p class="small mute">Practice in the car you'll test in. Tap each when you can show it without searching.</p>`;
@@ -542,6 +556,7 @@ function vTest(){
   h += `</div><button class="btn alt full" data-a="lesson" data-id="testday">Read: Road test day</button>`;
   return h;
 }
+function speak(txt){ try { if (!txt || !("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "en-US"; u.rate = .95; speechSynthesis.speak(u); } catch(e){} }
 function startMock(){
   const route = ["Pull out of the parking lot and turn right."].concat(shuffle(MOCK_ROUTE.slice(1, -1)).slice(0, 12)).concat([MOCK_ROUTE[MOCK_ROUTE.length - 1]]);
   mock = {route, pos:0, faults:{}, crit:[], start:Date.now(), done:false};
@@ -559,8 +574,9 @@ function vMock(){
     return h + `<button class="btn full" data-a="mocksave">Save result</button><div style="height:8px"></div><button class="btn ghost full sm" data-a="mockdiscard">Discard</button>`;
   }
   const say = mock.route[mock.pos];
+  if (S.voice !== false && mock.spoken !== mock.pos){ mock.spoken = mock.pos; setTimeout(() => speak(say), 150); }
   let h = `<div class="row small mute" style="margin-bottom:8px"><span class="grow">Instruction ${mock.pos+1} of ${mock.route.length}</span><span>${minor} minor · ${mock.crit.length} critical</span></div>
-    <div class="say">${esc(say)}</div>
+    <div class="say">${esc(say)}<button class="spk" data-a="speak" aria-label="Say it again">🔊</button></div>
     <div class="row"><button class="btn ghost" data-a="mockprev" ${mock.pos === 0 ? "disabled" : ""}>‹</button><button class="btn grow" data-a="mocknext">${mock.pos + 1 < mock.route.length ? "Next instruction" : "Finish test"}</button></div>
     <div style="height:14px"></div><div class="card"><h3 style="margin-top:0">Minor faults (tap + each time)</h3>`;
   FAULTS.forEach(([k, name]) => { const n = mock.faults[k] || 0; h += `<div class="fault"><span class="grow">${esc(name)}</span><button data-a="fminus" data-k="${k}">−</button><span class="cnt">${n}</span><button data-a="fplus" data-k="${k}">+</button></div>`; });
@@ -614,6 +630,8 @@ document.addEventListener("click", e => {
     case "drill": { const st = S.lessons[d.id] || (S.lessons[d.id] = {drill:[]}); st.drill = st.drill || []; st.drill[d.i] = !st.drill[d.i]; save(); render(); break; }
     case "rules": openV("rules"); break;
     case "library": openV("library"); break;
+    case "guide": openV("guide"); break;
+    case "speak": speak(mock && mock.route[mock.pos]); break;
     case "ready": openV("ready"); break;
     case "watch": openV("maneuver", d.id); break;
     case "hazards": openV("hazards"); break;

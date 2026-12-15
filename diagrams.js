@@ -265,5 +265,42 @@ const DG = (() => {
       + step(6, 142, "1", "Full stop, brake", BAD) + ar(108, 162, 118, 162) + step(120, 142, "2", "Parking brake on", BAD) + ar(222, 162, 232, 162) + step(234, 142, "3", "Shift to P", BAD)
       + t(170, 204, "then engine off", 10.5, 'font-weight="700"'));
   };
+
+  D.warnlights = () => { const R1 = "#e5483b", Y1 = "#f0a020", G1 = "#2fbf71", B1 = "#3b8bff";
+    const cell = (x, y, col, icon, name) => `<g transform="translate(${x} ${y})"><rect width="76" height="64" rx="10" fill="#1b2129"/><g transform="translate(38 26)" stroke="${col}" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${icon}</g><text x="38" y="57" font-size="8.5" fill="#fff" text-anchor="middle">${name}</text></g>`;
+    const brake = `<circle r="10"/><path d="M-15 -8a17 17 0 0 0 0 16M15 -8a17 17 0 0 1 0 16"/><path d="M0 -5v5"/><circle cy="5" r=".6" fill="${R1}"/>`;
+    const oil = `<path d="M-15 4h20l9-8 4 2-6 10h-27z"/><path d="M-12 4v-6h10v6"/><path d="M16 -6q2 4 0 6"/>`;
+    const temp = `<path d="M0 -14v14"/><circle cy="6" r="5"/><path d="M4 -10h5M4 -5h5M-14 12q4 -3 7 0t7 0t7 0t7 0"/>`;
+    const batt = `<rect x="-14" y="-8" width="28" height="18" rx="2"/><path d="M-9 -8v-4M9 -8v-4M-9 1h6M6 -2v6M3 1h6"/>`;
+    const belt = `<circle cy="-11" r="3.5"/><path d="M-7 -4h14l-2 16h-10z"/><path d="M-7 -4l12 14"/>`;
+    const eng = `<path d="M-14 -4h4v-4h12l3 4h5v10h-5l-3 4h-12v-4h-4z"/><path d="M-6 -12h8"/>`;
+    const tire = `<path d="M-12 -6q-4 8 0 16h24q4 -8 0 -16"/><path d="M-12 -6l3 -4h18l3 4"/><path d="M0 -3v6"/><circle cy="7" r=".6" fill="${Y1}"/>`;
+    const abs = `<circle r="11"/><path d="M-15 -8a17 17 0 0 0 0 16M15 -8a17 17 0 0 1 0 16"/><text x="0" y="3.5" font-size="8" fill="${Y1}" stroke="none" text-anchor="middle" font-weight="800">ABS</text>`;
+    const trac = `<rect x="-8" y="-12" width="16" height="12" rx="3"/><path d="M-12 4q3 -3 6 0t6 0M0 10q3 -3 6 0t6 0"/>`;
+    const fuel = `<rect x="-10" y="-12" width="13" height="24" rx="2"/><path d="M-7 -8h7v6h-7z"/><path d="M3 -6l6 4v10q0 3 3 0v-10"/>`;
+    const high = `<path d="M-2 -10q12 0 12 10t-12 10z"/><path d="M-6 -8h-9M-6 -3h-9M-6 2h-9M-6 7h-9"/>`;
+    const sig = `<path d="M-6 0h-10M-16 0l6 -6M-16 0l6 6M6 0h10M16 0l-6 -6M16 0l-6 6"/>`;
+    return svg(340, 268, t(170, 14, "Red: stop soon", 10.5, `font-weight="800" fill="${R1}"`)
+      + cell(6, 20, R1, brake, "Brake system") + cell(88, 20, R1, oil, "Oil pressure") + cell(170, 20, R1, temp, "Engine hot") + cell(252, 20, R1, batt, "Charging")
+      + t(170, 102, "Yellow: check soon", 10.5, `font-weight="800" fill="${Y1}"`)
+      + cell(6, 108, Y1, eng, "Check engine") + cell(88, 108, Y1, tire, "Tire pressure") + cell(170, 108, Y1, abs, "ABS") + cell(252, 108, Y1, trac, "Traction ctrl")
+      + t(170, 190, "Green or blue: information", 10.5, `font-weight="800" fill="${G1}"`)
+      + cell(47, 196, Y1, fuel, "Low fuel") + cell(129, 196, B1, high, "High beams") + cell(211, 196, G1, sig, "Turn signals")); };
+
+  D.fuelgauge = () => svg(340, 130, `<rect x="70" y="10" width="200" height="110" rx="16" fill="#1b2129"/>
+    <path d="M110 96 A60 60 0 0 1 230 96" fill="none" stroke="#5b6573" stroke-width="8" stroke-linecap="round"/><path d="M110 96 A60 60 0 0 1 130 54" fill="none" stroke="#e5483b" stroke-width="8" stroke-linecap="round"/>
+    <line x1="170" y1="96" x2="128" y2="66" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="170" cy="96" r="5" fill="#fff"/>
+    <text x="104" y="114" font-size="11" fill="#fff" font-weight="700">E</text><text x="228" y="114" font-size="11" fill="#fff" font-weight="700">F</text>
+    <g transform="translate(160 74)" stroke="#fff" fill="none" stroke-width="1.6"><rect x="-6" y="-8" width="9" height="15" rx="1"/><path d="M3 -5l4 3v6q0 2 2 0v-6"/></g>
+    <path d="M178 66 l10 0 l-4 -4 M188 66 l-4 4" stroke="#f5c518" stroke-width="2" fill="none"/>
+    <text x="262" y="40" font-size="9.5" fill="currentColor" text-anchor="end"></text>`
+    + `<text x="290" y="60" font-size="10" fill="currentColor">arrow: fuel</text><text x="290" y="73" font-size="10" fill="currentColor">door side</text><line x1="188" y1="66" x2="286" y2="64" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>`
+    + `<text x="6" y="60" font-size="10" fill="currentColor">low: fill up</text><text x="6" y="73" font-size="10" fill="currentColor">(half tank</text><text x="6" y="86" font-size="10" fill="currentColor">in winter)</text>`);
+
+  D.pullover = () => svg(340, 200, `<rect width="340" height="200" fill="${GRASS}" opacity=".35"/><rect y="40" width="340" height="110" fill="${ROAD}"/><line x1="0" y1="95" x2="340" y2="95" stroke="${YEL}" stroke-width="2.5" stroke-dasharray="14 10"/><line x1="0" y1="140" x2="340" y2="140" stroke="#fff" stroke-width="2"/>
+    ${car(250, 150, 90, ME, "YOU")}<g transform="translate(150 150) rotate(90)"><rect x="-10" y="-18" width="20" height="36" rx="5" fill="#222" stroke="#fff"/><rect x="-8" y="-3" width="16" height="5" fill="#fff"/><circle cx="-5" cy="-1" r="3" fill="#e11"/><circle cx="5" cy="-1" r="3" fill="#2e6bff"/></g>
+    ${arrow("M150 120 Q200 118 228 146", "G", 2, "4 3")}
+    <rect x="6" y="160" width="328" height="36" rx="8" fill="#0009"/>${tw(170, 175, "Signal, pull right, stop. Engine off, window down,", 10)}${tw(170, 189, "hands on the wheel. Stay in the car.", 10)}
+    ${t(170, 26, "Police lights behind you", 11, 'font-weight="800"')}`);
   return { get: k => D[k] ? `<div class="diagram">${D[k]()}</div>` : "", H:{svg, car, cross, arrow, t, tw, num, defs, C:{ROAD, LINE, YEL, ME, OTHER, GOOD, BAD, GRASS}} };
 })();
