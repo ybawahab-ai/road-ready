@@ -547,3 +547,96 @@ const STAGES = [
   {title:"Test ready", sub:"Mock tests, then book and pass", steps:[
     {t:"read", l:"testday"}, {t:"signs"}, {t:"hazard"}, {t:"vcheck"}, {t:"drive", i:15}, {t:"mock"}, {t:"skills", s:"all"}, {t:"task", k:"book", text:"Book your road test at drive.mn.gov"}]}
 ];
+
+/* ---------- Gears (added Dec 15) ---------- */
+(function(){
+  const gears = {
+    id: "gears", n: 1, title: "Gears and the shifter", sub: "P R N D, low gears, and shifting safely",
+    where: "Parked car, then an empty parking lot",
+    cards: [
+      { h: "What the gears do", img: "gearletters", b: `<p>Almost every car you'll learn in, and test in, is an <b>automatic</b>. The car changes its own internal gears; you only choose the mode with the gear selector:</p>
+<ul>
+<li><b>P · Park</b>: locks the wheels so the car can't roll. Use it only when fully stopped. The engine starts in P.</li>
+<li><b>R · Reverse</b>: backs up. Shift into it only from a full stop. White backup lights come on behind you.</li>
+<li><b>N · Neutral</b>: the engine is disconnected from the wheels, so the car can roll freely. Rarely used while driving.</li>
+<li><b>D · Drive</b>: normal forward driving. The car shifts up and down by itself.</li>
+<li><b>L, 1, 2</b> or <b>S / M with + and −</b>: low gears. More pulling power and more engine braking, less speed.</li>
+<li><b>B</b> (hybrids and electric cars): stronger "regenerative" braking when you lift off the gas, useful going downhill.</li>
+</ul>` },
+      { h: "Four kinds of shifters", img: "shifters", b: `<p>Cars put the gear selector in different places. Learn the one in the car you'll practice and test in:</p>
+<ul>
+<li><b>Console lever</b> between the seats. Often you press a button on the lever to move it.</li>
+<li><b>Column lever</b> on the steering column (common in older cars, trucks, and some Mercedes and Teslas). Pull toward you, then up or down.</li>
+<li><b>Rotary dial</b> (some Ford, Chrysler, Jaguar). Turn to the letter.</li>
+<li><b>Push buttons</b> (some Honda, Lincoln, Hyundai). Press P, R, N or D.</li>
+</ul>
+<p>Whatever the type, <b>always check the gear shown on the dashboard</b> before you press the gas. Pressing gas in R when you meant D is a classic new-driver crash.</p>` },
+      { h: "The five shifting rules", b: `<ol>
+<li><b>Foot on the brake</b> whenever you shift. Most cars won't leave P without it (the "brake-shift interlock").</li>
+<li><b>Full stop</b> before switching between D and R, or into P. Shifting while rolling can damage the transmission.</li>
+<li><b>Look, then confirm</b>: glance at the dashboard letter, not just the lever.</li>
+<li><b>Expect creep</b>: in D or R the car moves slowly on its own, without gas. Hold the brake at stops. Use creep for parking.</li>
+<li><b>Parking brake with P</b>: on any slope, set the parking brake <b>before</b> shifting to P so the car's weight rests on the brake, not on the small lock inside the transmission.</li>
+</ol>` },
+      { h: "Start-up and shut-down routine", img: "gearroutine", b: `<p><b>Starting:</b></p><ol><li>Seat, mirrors, belt.</li><li>Foot firmly on the brake.</li><li>Start the engine (key, or brake + START button).</li><li>Shift to D or R. Check the dashboard letter.</li><li>Release the parking brake.</li><li>Check mirrors and blind spot, signal if pulling out, then ease off the brake.</li></ol>
+<p><b>Shutting down:</b></p><ol><li>Stop completely, foot on the brake.</li><li>Set the parking brake.</li><li>Shift to P.</li><li>Engine off. Lights off.</li></ol>
+<p>The examiner watches this at the start and end of your road test, and at hill parking.</p>` },
+      { h: "When to use low gears", b: `<ul>
+<li><b>Long, steep downhill</b>: shift to L, 2, or use − in manual mode (or B in a hybrid). The engine holds the car back so your brakes don't overheat. Rochester has few such hills, but the bluffs along the Mississippi and in southeast Minnesota do.</li>
+<li><b>Deep snow or ice, starting from a stop</b>: some cars have a snow mode or let you start in 2nd to reduce wheel spin. Gentle gas matters more than the gear.</li>
+<li><b>Towing or a heavy load uphill</b>: low gear gives more pull.</li>
+<li>Don't shift into a low gear at high speed: the engine revs very high. Slow down first.</li>
+<li>For everyday driving and your road test, <b>D is all you need</b>.</li>
+</ul>` },
+      { h: "Neutral: when and when not", b: `<ul>
+<li><b>Use N</b> if the gas pedal sticks: shift to Neutral, brake, steer off the road, then turn off the engine. Practice finding N without looking.</li>
+<li><b>Use N</b> in an automatic car wash, or when the car is being pushed or towed (check the owner's manual).</li>
+<li><b>Don't coast in N</b> downhill to "save gas". You lose engine braking and some control, and modern cars use almost no fuel coasting in D anyway.</li>
+<li>Don't sit at a red light in N with your foot off the brake: the car can roll.</li>
+</ul>` },
+      { h: "Manual cars (stick shift)", b: `<p>A manual car has a third pedal, the <b>clutch</b>, on the left, and a lever with numbered gears (1 to 5 or 6, plus R). You press the clutch with your left foot each time you change gear. Few US cars are manual now. You can learn and take the road test in an automatic; your Minnesota license is not limited to automatics, but learn manual separately before driving one.</p>` },
+      { h: "Problems with the shifter", b: `<ul>
+<li><b>Won't come out of P:</b> press the brake harder; make sure the car is on. With a dead battery, many cars have a small <b>shift lock release</b> slot near the lever (see the owner's manual).</li>
+<li><b>Key won't come out / car won't turn off:</b> it's probably not fully in P.</li>
+<li><b>Warning light or the car won't shift:</b> stop safely and call for help. Don't force it.</li>
+</ul>` }
+    ],
+    drill: ["Find P, R, N, D and any low gear without looking at the lever", "Start the car with the full routine, 3 times", "Shut down: stop, parking brake, P, engine off, 3 times", "In an empty lot: feel the car creep in D and in R with no gas", "Shift D to R only after a full stop, 5 times, checking the dashboard letter", "Find Neutral fast (stuck gas pedal drill) with the car stopped"]
+  };
+  const at = LESSONS.findIndex(l => l.id === "cockpit") + 1;
+  LESSONS.splice(at, 0, gears);
+  LESSONS.forEach((l, i) => l.n = i);
+
+  QUIZ.push(
+    ["gears","When may you shift from Drive into Reverse?",["While rolling slowly forward","Only after the car has fully stopped","Any time below 10 mph","Only with the engine off"],1,"Always stop completely before switching between D and R."],
+    ["gears","Most automatic cars won't shift out of Park unless you:",["Press the gas","Press the brake","Turn on the headlights","Release the parking brake"],1,"The brake-shift interlock needs your foot on the brake."],
+    ["gears","Parking on a hill, what's the best order?",["Shift to P, then set the parking brake","Set the parking brake, then shift to P","Only shift to P","Only set the parking brake"],1,"Setting the brake first lets it hold the car's weight instead of the small lock inside the transmission."],
+    ["gears","Your gas pedal sticks. Which gear do you shift into?",["Park","Reverse","Neutral","Low"],2,"Neutral cuts engine power to the wheels while you brake and steer off the road."],
+    ["gears","On a long, steep downhill, a low gear (L, 2, or B) helps because it:",["Saves fuel","Lets the engine slow the car so the brakes don't overheat","Makes the car go faster","Is required by law"],1,"Engine braking (or regenerative braking in B) takes load off the brakes."],
+    ["gears","In Drive, with your foot off both pedals, an automatic car usually:",["Stays still","Creeps forward slowly","Shuts off","Rolls backward"],1,"That's creep. Hold the brake at stops; use creep for parking."],
+    ["gears","Before pressing the gas after shifting, you should:",["Check the gear shown on the dashboard","Honk","Turn on the hazards","Look only at the lever"],0,"Confirm the letter on the dashboard so you don't go backward by mistake."],
+    ["gears","Coasting downhill in Neutral is:",["A good way to save fuel","A bad idea: you lose engine braking and some control","Required on hills","Only OK in winter"],1,"Stay in gear. Modern cars use almost no fuel coasting in D."],
+    ["gears","Shutting down, what comes right after stopping with your foot on the brake?",["Turn off the engine","Set the parking brake, then shift to P","Shift to N","Open the door"],1,"Stop, parking brake, P, engine off."]
+  );
+
+  /* gear trainer: situation -> gear (P R N D L) */
+  var GEAR_DRILL_TMP = [
+    ["You're parked and about to start the engine.","P","The engine starts in Park (or Neutral), with your foot on the brake."],
+    ["You're stopped in a parking space, nose in, and want to back out.","R","Brake held, shift to R, check the dashboard letter, look behind, then ease off the brake."],
+    ["You've backed out of the space, stopped, and now want to drive forward.","D","Full stop first, then shift from R to D."],
+    ["You're stopped at a red light and will go when it turns green.","D","Stay in D with your foot on the brake. No need to shift to N or P."],
+    ["You're going down a long, steep bluff road and the brakes feel hot.","L","A low gear (L, 2, or − in manual mode; B in a hybrid) lets the engine hold the car back."],
+    ["Your gas pedal is stuck and the car keeps speeding up.","N","Neutral cuts power. Brake, steer off the road, then turn off the engine."],
+    ["You've finished parallel parking and are about to turn off the car.","P","Parking brake, then P, then engine off."],
+    ["You're in an automatic car wash and the sign says to let the car roll.","N","Car washes usually ask for Neutral, foot off the brake, engine on."],
+    ["You're on the highway at 65 mph.","D","D for all normal driving. Never shift to R or P while moving."],
+    ["You've pulled into your garage and stopped.","P","Stop, parking brake, P, engine off."],
+    ["You need to back up straight for three car lengths during the road test.","R","Shift to R from a full stop, turn and look back, go slowly."],
+    ["You're creeping forward into a parking space without touching the gas.","D","Creep in D, covering the brake. Stop, then P."]
+  ];
+  window.GEAR_DRILL = GEAR_DRILL_TMP;
+})();
+
+STAGES[0].steps.splice(STAGES[0].steps.findIndex(s => s.t === "quiz" && s.l === "cockpit") + 1, 0, {t:"read", l:"gears"}, {t:"gears"}, {t:"quiz", l:"gears"});
+SKILLS.push(["gears", "Shifting gears safely"]);
+STAGES[1].steps.find(s => s.t === "skills").s.push(SKILLS.length - 1);

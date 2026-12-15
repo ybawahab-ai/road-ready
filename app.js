@@ -77,7 +77,7 @@ function dueQuestions(){ const now = Date.now(); const due = [], fresh = [];
 
 
 /* ---------- the path ---------- */
-const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝", watch:"▶", scen:"🧭", hazard:"⚠️"};
+const STEP_ICON = {read:"📖", drive:"🚗", quiz:"❓", skills:"✋", task:"☐", signs:"⬥", vcheck:"🔦", mock:"📝", watch:"▶", scen:"🧭", hazard:"⚠️", gears:"⚙️"};
 function stepDone(st){
   switch (st.t){
     case "read": return !!(S.lessons[st.l] && S.lessons[st.l].read);
@@ -86,6 +86,7 @@ function stepDone(st){
     case "signs": return (S.lq.signs || 0) >= 80;
     case "task": return !!S.tasks[st.k];
     case "watch": return !!S.watched[st.m];
+    case "gears": return (S.lq.gearsdrill || 0) >= 80;
     case "scen": return (S.scen.best || 0) >= 80;
     case "hazard": { const z = hazardAvg(); return z.n >= 6 && z.avg >= 3; }
     case "vcheck": return MOCK_START.every((_, i) => S.vcheck[i]);
@@ -101,6 +102,7 @@ function stepLabel(st){
     case "signs": return ["Road sign quiz", "Score 80% or more" + (S.lq.signs != null ? " · best " + S.lq.signs + "%" : "")];
     case "task": return [st.text, "Tick it when done"];
     case "watch": { const mv = SC.MANEUVERS.find(x => x.id === st.m); return ["Watch: " + mv.title, "Animated walkthrough · about " + Math.round(mv.dur / 5) * 5 + " sec"]; }
+    case "gears": return ["Gear trainer: pick the right gear", "Score 80% or more" + (S.lq.gearsdrill != null ? " · best " + S.lq.gearsdrill + "%" : "")];
     case "scen": return ["What would you do? scenarios", "Score 80% or more" + (S.scen.best != null ? " · best " + S.scen.best + "%" : "")];
     case "hazard": { const z = hazardAvg(); return ["Hazard perception clips", "6+ clips, average 3/5 or better" + (z.n ? ` · now ${z.avg.toFixed(1)} on ${z.n}` : "")]; }
     case "vcheck": return ["Show the examiner the car controls", "Lights, wipers, defroster and more, in your test car"];
@@ -120,6 +122,7 @@ function doStep(st){
     case "task": S.tasks[st.k] = !S.tasks[st.k]; save(); render(); break;
     case "watch": openV("maneuver", st.m); break;
     case "scen": startScen(); break;
+    case "gears": startGears(); break;
     case "hazard": openV("hazards"); break;
     case "vcheck": case "mock": go("test"); break;
     case "skills": openV("skills", st.s === "all" ? null : st.s.join(",")); break;
@@ -201,6 +204,7 @@ function render(){
   else if (v === "hazards") h = vHazards();
   else if (v === "hazard") h = vHazard(R.arg);
   else if (v === "scen") h = vScen();
+  else if (v === "geardrill") h = vGears();
   else h = ({path:vPath, practice:vPractice, log:vDrive, test:vTest})[R.tab]();
   if (ANIM){ ANIM.stop(); ANIM = null; }
   m.innerHTML = h;
@@ -264,6 +268,23 @@ function vHazard(id){
   return `<button class="back" data-a="back">‹ Back</button><div class="card"><div class="mute small">Hazard clip ${i + 1} of ${SC.HAZARDS.length}${S.haz[id] != null ? " · best " + S.haz[id] + "/5" : ""}</div>
     <div id="stage" class="hzstage"></div><div id="hzout"></div>
     <button class="btn full" id="hzgo">▶ Start clip</button><button class="btn bad full hzbtn" id="hztap" style="display:none">⚠ Hazard!</button></div>`;
+}
+
+/* ---------- gear trainer ---------- */
+let gd = null;
+function startGears(){ gd = {items: shuffle(GEAR_DRILL.map((_, i) => i)), pos:0, right:0, ans:null}; openV("geardrill"); }
+function vGears(){
+  if (!gd) return vPractice();
+  if (gd.pos >= gd.items.length){ const pct = Math.round(gd.right / gd.items.length * 100);
+    if (!gd.saved){ gd.saved = true; S.lq.gearsdrill = Math.max(S.lq.gearsdrill || 0, pct); save(); }
+    return `<div class="card center"><h2>Gear trainer done</h2>${ring(pct, 120)}<p class="mute">${pct >= 80 ? "Step complete. You know your gears." : "You need 80%. Review the gears lesson and try again."}</p><button class="btn full" data-a="gdend">Finish</button></div>`; }
+  const [q, ans, why] = GEAR_DRILL[gd.items[gd.pos]], a = gd.ans;
+  const gate = ["P","R","N","D","L"].map(g => { let cls = ""; if (a){ if (g === ans) cls = "right"; else if (g === a) cls = "wrong"; }
+    return `<button class="gbtn ${cls}" data-a="gpick" data-g="${g}" ${a ? "disabled" : ""}><b>${g}</b><span>${({P:"Park",R:"Reverse",N:"Neutral",D:"Drive",L:"Low / B"})[g]}</span></button>`; }).join("");
+  return `<button class="back" data-a="gdend">‹ Stop</button><div class="card"><div class="row small mute"><span class="grow">Situation ${gd.pos + 1} of ${gd.items.length}</span><span>${gd.right} right</span></div>
+    <div class="bar" style="margin:8px 0 14px"><i style="width:${gd.pos / gd.items.length * 100}%"></i></div>
+    <h2 class="q">${esc(q)}</h2><p class="small mute" style="margin:0 0 10px">Which gear?</p><div class="gate">${gate}</div>
+    ${a ? `<div class="explain">${a === ans ? "<b>Right.</b> " : "<b>Not quite: " + ans + ".</b> "}${esc(why)}</div><div style="height:12px"></div><button class="btn full" data-a="gnext">${gd.pos + 1 < gd.items.length ? "Next" : "See score"}</button>` : ""}</div>`;
 }
 
 /* ---------- scenarios ---------- */
@@ -353,6 +374,7 @@ function vPractice(){
     <div style="height:12px"></div><button class="btn full" data-a="startquiz" data-m="daily">Start daily 10</button></div>
     <h3 class="sec">Judgment training</h3><div class="list">
     <button class="item" data-a="scen"><span class="num">🧭</span><span><div class="t">What would you do?</div><div class="s">${SC.SCEN.length} scenarios: right of way, buses, sirens${S.scen.best != null ? " · best " + S.scen.best + "%" : ""}</div></span><span class="chev">›</span></button>
+    <button class="item" data-a="gears"><span class="num">⚙️</span><span><div class="t">Gear trainer</div><div class="s">${GEAR_DRILL.length} situations: tap P, R, N, D or L${S.lq.gearsdrill != null ? " · best " + S.lq.gearsdrill + "%" : ""}</div></span><span class="chev">›</span></button>
     <button class="item" data-a="hazards"><span class="num">⚠️</span><span><div class="t">Hazard perception</div><div class="s">${SC.HAZARDS.length} clips: spot danger early, scored 0 to 5</div></span><span class="chev">›</span></button></div>
     <h3 class="sec">Watch the maneuvers</h3><div class="mvgrid">${SC.MANEUVERS.map(m => `<button class="mv" data-a="watch" data-id="${m.id}"><span class="play">▶</span><b>${esc(m.title)}</b>${S.watched[m.id] ? '<span class="pill good">watched</span>' : ""}</button>`).join("")}</div>
     <h3 class="sec">Look things up</h3><div class="list">
@@ -380,6 +402,7 @@ function vLesson(id){
     <h3>${esc(c.h)}</h3>${c.img ? DG.get(c.img) : ""}${c.b}
     <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="lc" data-d="-1" ${lessonCard === 0 ? "disabled" : ""}>‹ Prev</button><span class="grow center small mute">${lessonCard+1} / ${l.cards.length}</span>
     ${lessonCard < l.cards.length - 1 ? `<button class="btn" data-a="lc" data-d="1">Next ›</button>` : `<button class="btn good" data-a="lessonread" data-id="${id}">Finish ✓</button>`}</div></div>
+    ${id === "gears" ? `<button class="item watchbtn" data-a="gears"><span class="sicon">⚙️</span><span class="grow"><div class="t">Gear trainer</div><div class="s">${GEAR_DRILL.length} situations: tap the right gear</div></span><span class="chev">›</span></button>` : ""}
     ${SC.MANEUVERS.filter(m => m.lesson === id).map(m => `<button class="item watchbtn" data-a="watch" data-id="${m.id}"><span class="sicon">▶</span><span class="grow"><div class="t">Watch: ${esc(m.title)}</div><div class="s">Animated, step by step</div></span><span class="chev">›</span></button>`).join("")}
     <div class="card"><h2>In-car drills</h2><p class="small mute">Check off each one when you've done it well with your supervisor.</p>`;
   l.drill.forEach((d, i) => { h += `<div class="check ${st.drill && st.drill[i] ? "on" : ""}" data-a="drill" data-id="${id}" data-i="${i}"><span class="box">${st.drill && st.drill[i] ? "✓" : ""}</span><span class="lbl">${esc(d)}</span></div>`; });
@@ -598,12 +621,16 @@ document.addEventListener("click", e => {
     case "hzretry": render(); break;
     case "hznext": { const i = SC.HAZARDS.findIndex(x => x.id === d.id); const nx = SC.HAZARDS[(i + 1) % SC.HAZARDS.length]; R.arg = nx.id; render(); window.scrollTo(0,0); break; }
     case "scen": startScen(); break;
+    case "gears": startGears(); break;
+    case "gpick": if (gd && !gd.ans){ gd.ans = d.g; if (d.g === GEAR_DRILL[gd.items[gd.pos]][1]) gd.right++; render(); } break;
+    case "gnext": gd.pos++; gd.ans = null; render(); window.scrollTo(0,0); break;
+    case "gdend": gd = null; back(); break;
     case "pick": { const box = el.closest(".diagram.scen"); if (box && box.classList.contains("tapme")) scAnswer(d.id); break; }
     case "scanswer": scAnswer(+d.k); break;
     case "scnext": scen.pos++; scen.ans = null; render(); window.scrollTo(0,0); break;
     case "scenend": scen = null; back(); break;
     case "rec": { const ra = d.ra; if (ra === "lesson"){ lessonCard = 0; openV("lesson", d.id); } else if (ra === "plan") openV("plan", +d.id); else if (ra === "quiz") startQuiz("lesson", d.id);
-      else if (ra === "signquiz") startQuiz("signs"); else if (ra === "hazards") openV("hazards"); else if (ra === "scen") startScen(); else if (ra === "tab") go(d.id); break; }
+      else if (ra === "signquiz") startQuiz("signs"); else if (ra === "hazards") openV("hazards"); else if (ra === "scen") startScen(); else if (ra === "gears") startGears(); else if (ra === "tab") go(d.id); break; }
     case "step": doStep(STAGES[+d.si].steps[+d.k]); break;
     case "stage": { const cur = currentStep(); const openI = openStage != null ? openStage : (cur ? cur.si : -1); openStage = openI === +d.si ? -1 : +d.si; render(); break; }
     case "signs": openV("signs"); break;

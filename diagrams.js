@@ -234,5 +234,36 @@ const DG = (() => {
     ${tw(110, 62, "YOU", 12)}${tw(110, 78, "permit", 9.5)}${tw(230, 62, "SUPERVISOR", 10)}${tw(230, 78, "licensed, 18+", 9.5)}
     ${t(170, 145, "Front seats only. Everyone belted. No phone use at all.", 10.5, 'font-weight="700"')}`);
 
+
+  D.gearletters = () => svg(340, 220, `
+    <rect x="10" y="10" width="150" height="200" rx="16" fill="#2c3440"/>
+    <rect x="66" y="30" width="38" height="150" rx="19" fill="#1b2129"/>
+    ${["P","R","N","D","L"].map((g, i) => `<text x="122" y="${52 + i * 30}" font-size="16" font-weight="800" fill="${g === "D" ? "#4cc883" : "#fff"}">${g}</text>`).join("")}
+    <rect x="70" y="${30 + 3 * 30 + 4}" width="30" height="22" rx="6" fill="#9aa6b6"/><rect x="78" y="${30 + 3 * 30 - 30}" width="14" height="44" rx="7" fill="#9aa6b6"/><circle cx="85" cy="${30 + 3 * 30 - 34}" r="14" fill="#cfd6df"/><rect x="80" y="${30 + 3 * 30 - 42}" width="10" height="6" rx="2" fill="#6b7686"/>
+    ${tw(85, 198, "button on knob", 8.5)}
+    <rect x="180" y="40" width="150" height="80" rx="14" fill="#1b2129"/>
+    ${["P","R","N","D"].map((g, i) => `<text x="${206 + i * 30}" y="90" font-size="20" font-weight="800" text-anchor="middle" fill="${g === "D" ? "#4cc883" : "#5b6573"}">${g}</text>`).join("")}
+    <rect x="${196 + 3 * 30}" y="66" width="20" height="32" rx="4" fill="none" stroke="#4cc883" stroke-width="2"/>
+    ${tw(255, 60, "DASHBOARD SHOWS THE GEAR", 8.5)}
+    ${t(255, 145, "Always confirm the letter on", 10.5, 'font-weight="700"')}${t(255, 160, "the dashboard before the gas.", 10.5, 'font-weight="700"')}
+    ${t(255, 186, "P park · R reverse · N neutral", 10)}${t(255, 200, "D drive · L low gear", 10)}`);
+
+  D.shifters = () => { const box = (x, y, title, inner) => `<g transform="translate(${x} ${y})"><rect width="160" height="112" rx="12" fill="#2c3440"/>${inner}<text x="80" y="104" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="700">${title}</text></g>`;
+    return svg(340, 240,
+      box(6, 6, "Console lever", `<rect x="62" y="12" width="36" height="70" rx="18" fill="#1b2129"/><circle cx="80" cy="40" r="11" fill="#cfd6df"/>${["P","R","N","D"].map((g, i) => `<text x="110" y="${24 + i * 16}" font-size="10" fill="#fff" font-weight="700">${g}</text>`).join("")}`)
+      + box(174, 6, "Column lever", `<circle cx="50" cy="50" r="34" fill="none" stroke="#9aa6b6" stroke-width="7"/><rect x="82" y="38" width="56" height="8" rx="4" fill="#cfd6df" transform="rotate(-18 84 42)"/><text x="120" y="68" font-size="9" fill="#fff">PRND</text><text x="96" y="86" font-size="9" fill="#9aa6b6">pull, then move</text>`)
+      + box(6, 124, "Rotary dial", `<circle cx="80" cy="44" r="26" fill="#9aa6b6"/><circle cx="80" cy="44" r="18" fill="#cfd6df"/><rect x="78" y="22" width="4" height="10" fill="#2c3440"/>${["P","R","N","D"].map((g, i) => { const a = (-120 + i * 50) * Math.PI / 180; return `<text x="${80 + 38 * Math.sin(a)}" y="${48 - 38 * Math.cos(a)}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${g}</text>`; }).join("")}`)
+      + box(174, 124, "Push buttons", ["P","R","N","D"].map((g, i) => `<rect x="${14 + i * 35}" y="26" width="28" height="36" rx="7" fill="${g === "D" ? "#22a35a" : "#5b6573"}"/><text x="${28 + i * 35}" y="49" font-size="13" fill="#fff" text-anchor="middle" font-weight="800">${g}</text>`).join("")));
+  };
+
+  D.gearroutine = () => { const step = (x, y, n, s, c) => `<g transform="translate(${x} ${y})"><rect width="100" height="40" rx="10" fill="${c}"/><text x="50" y="17" font-size="9" fill="#fff" text-anchor="middle" font-weight="800">${n}</text><text x="50" y="31" font-size="9.5" fill="#fff" text-anchor="middle">${s}</text></g>`;
+    const ar = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2" marker-end="url(#aB)"/>`;
+    return svg(340, 210, t(170, 14, "START", 11, 'font-weight="800"')
+      + step(6, 22, "1", "Brake down", ME) + ar(108, 42, 118, 42) + step(120, 22, "2", "Engine on", ME) + ar(222, 42, 232, 42) + step(234, 22, "3", "Shift to D or R", ME)
+      + step(6, 72, "4", "Check the letter", ME) + ar(108, 92, 118, 92) + step(120, 72, "5", "Parking brake off", ME) + ar(222, 92, 232, 92) + step(234, 72, "6", "Look, then go", GOOD)
+      + t(170, 134, "STOP", 11, 'font-weight="800"')
+      + step(6, 142, "1", "Full stop, brake", BAD) + ar(108, 162, 118, 162) + step(120, 142, "2", "Parking brake on", BAD) + ar(222, 162, 232, 162) + step(234, 142, "3", "Shift to P", BAD)
+      + t(170, 204, "then engine off", 10.5, 'font-weight="700"'));
+  };
   return { get: k => D[k] ? `<div class="diagram">${D[k]()}</div>` : "", H:{svg, car, cross, arrow, t, tw, num, defs, C:{ROAD, LINE, YEL, ME, OTHER, GOOD, BAD, GRASS}} };
 })();

@@ -8,7 +8,7 @@ function covered(){ const set = new Set(); S.drives.forEach(d => { (d.cond || []
 function topicScores(){ const out = {};
   LESSONS.forEach(l => { const qi = QUIZ.map((q, i) => q[0] === l.id ? i : -1).filter(i => i >= 0); if (!qi.length) return;
     const known = qi.filter(i => S.q[i] && S.q[i].box >= 2).length / qi.length; out[l.id] = Math.max(known, (S.lq[l.id] || 0) / 100); });
-  out.signs = (S.lq.signs || 0) / 100; return out; }
+  out.signs = (S.lq.signs || 0) / 100; out.gearsdrill = (S.lq.gearsdrill || 0) / 100; return out; }
 function hazardAvg(){ const v = SC.HAZARDS.map(h => S.haz[h.id]).filter(x => x != null); return {avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, n: v.length}; }
 
 function model(){
@@ -47,7 +47,7 @@ function model(){
   const crits = S.mocks.slice(-3).flatMap(m => m.crit); if (crits.length) rec.push({w:.4, icon:"⛔", t:`Critical error: ${crits[crits.length - 1]}`, s:"This alone fails a road test. Work on it before booking.", a:"tab", id:"test"});
   const miss = COVER.filter(c => !cov.has(c[0])); if (miss.length) rec.push({w: .2 * (1 - coverage) + .05, icon:"🚗", t:`Drive somewhere new: ${miss[0][0].toLowerCase()}`, s:`Plan drive: ${PLAN[miss[0][1]].t}`, a:"plan", id: miss[0][1]});
   const weakT = Object.entries(ts).filter(([, v]) => v < .8).sort((a, b) => a[1] - b[1])[0];
-  if (weakT) rec.push({w: .15 * (1 - knowledge), icon:"❓", t: weakT[0] === "signs" ? "Road sign quiz" : `Quiz: ${lessonById(weakT[0]).title}`, s:`Currently ${Math.round(weakT[1] * 100)}%. Aim for 80%.`, a: weakT[0] === "signs" ? "signquiz" : "quiz", id: weakT[0]});
+  if (weakT) rec.push({w: .15 * (1 - knowledge), icon:"❓", t: weakT[0] === "signs" ? "Road sign quiz" : weakT[0] === "gearsdrill" ? "Gear trainer" : `Quiz: ${lessonById(weakT[0]).title}`, s:`Currently ${Math.round(weakT[1] * 100)}%. Aim for 80%.`, a: weakT[0] === "signs" ? "signquiz" : weakT[0] === "gearsdrill" ? "gears" : "quiz", id: weakT[0]});
   if (hz.n < SC.HAZARDS.length || hz.avg < 3) rec.push({w: .15 * (1 - (hz.avg / 5)) + .02, icon:"⚠️", t:"Hazard perception practice", s: hz.n ? `Average ${hz.avg.toFixed(1)}/5 on ${hz.n} clips` : "8 short clips. Spot danger early.", a:"hazards"});
   if ((S.scen.best || 0) < 80) rec.push({w: .1 * (1 - (S.scen.best || 0) / 100) + .01, icon:"🧭", t:"What would you do? scenarios", s:"Right of way, buses, sirens, roundabouts", a:"scen"});
   if (!S.mocks.length && skills > .5) rec.push({w:.3, icon:"📝", t:"Try your first mock road test", s:"Your supervisor scores you from the passenger seat.", a:"tab", id:"test"});
