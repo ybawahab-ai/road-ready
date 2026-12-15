@@ -210,6 +210,7 @@ function render(){
   else if (v === "geardrill") h = vGears();
   else if (v === "guide") h = vGuide();
   else h = ({path:vPath, practice:vPractice, log:vDrive, test:vTest})[R.tab]();
+  if (v !== "mock" && window.speechSynthesis && speechSynthesis.speaking) speechSynthesis.cancel();
   if (ANIM){ ANIM.stop(); ANIM = null; }
   m.innerHTML = h;
   if (POST){ const f = POST; POST = null; f(); }

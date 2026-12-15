@@ -1,7 +1,7 @@
 /* Road Ready service worker: works offline. Pages are fetched fresh when online; the saved copy is used offline. */
-const VERSION = "20261215-0840";
+const VERSION = "20261215-1830";
 const CACHE = "roadready-" + VERSION;
-const SHELL = ["./", "index.html", "style.css?v=20261215-0840", "content.js?v=20261215-0840", "diagrams.js?v=20261215-0840", "scenes.js?v=20261215-0840", "app.js?v=20261215-0840", "coach.js?v=20261215-0840", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
+const SHELL = ["./", "index.html", "style.css?v=20261215-1830", "content.js?v=20261215-1830", "diagrams.js?v=20261215-1830", "scenes.js?v=20261215-1830", "app.js?v=20261215-1830", "coach.js?v=20261215-1830", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("roadready-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
